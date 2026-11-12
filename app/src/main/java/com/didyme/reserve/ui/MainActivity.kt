@@ -1,0 +1,198 @@
+package com.didyme.reserve.ui
+
+import android.content.Intent
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.PopupMenu
+import com.didyme.reserve.R
+import com.didyme.reserve.Reserve
+import com.didyme.reserve.catalog.Group
+import com.didyme.reserve.catalog.ModelSpec
+import com.didyme.reserve.store.Phase
+
+/** Accueil : ce qui est sur le téléphone (ou tout le catalogue), par rubrique. */
+class MainActivity : Screen() {
+    private enum class Tab { INSTALLED, CATALOG, VERBATIM, TOUCHE }
+
+    private var tab = Tab.INSTALLED
+    private lateinit var list: LinearLayout
+    private lateinit var summary: LinearLayout
+    private lateinit var chips: LinearLayout
+    private val main = Handler(Looper.getMainLooper())
+    private var pending = false
+    private val listener = {
+        // Au plus quatre rafraîchissements par seconde pendant un téléchargement.
+        if (!pending) { pending = true; main.postDelayed({ pending = false; refresh() }, 250) }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val more = iconButton(R.drawable.ic_more, "Plus") { showMenu(it) }
+        val dl = iconButton(R.drawable.ic_download, "Téléchargements") { startActivity(Intent(this, DownloadsActivity::class.java)) }
+        summary = vertical()
+        chips = horizontal().apply { setPadding(dp(14), dp(2), dp(14), dp(6)) }
+        list = vertical()
+        val content = vertical(summary, android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(chips)
+        }, list)
+        val footer = horizontal(icon(R.drawable.ic_shield, p.acc, 16), text("Réseau : huggingface.co seulement · chaque fichier vérifié", 12f, p.muted).apply {
+            setPadding(dp(8), 0, 0, 0)
+        }).apply {
+            setPadding(dp(18), dp(10), dp(18), dp(10))
+            setBackgroundColor(p.bg)
+        }
+        setScreen(vertical(appBar("Réserve", "Modèles pour vos apps", false, dl, more), scroll(content), View(this).apply {
+            setBackgroundColor(p.line); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1)
+        }, footer))
+        if (Reserve.store(this).let { s -> Reserve.catalog(this).none { s.isInstalled(it.id) } }) tab = Tab.CATALOG
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Reserve.downloads(this).addListener(listener)
+        refresh()
+    }
+
+    override fun onPause() {
+        Reserve.downloads(this).removeListener(listener)
+        super.onPause()
+    }
+
+    private fun showMenu(anchor: View) {
+        PopupMenu(this, anchor).apply {
+            menu.add(0, 1, 0, "Télécharger seulement en Wi-Fi").apply { isCheckable = true; isChecked = Reserve.prefs(this@MainActivity).wifiOnly }
+            menu.add(0, 2, 1, "Téléchargements")
+            setOnMenuItemClickListener {
+                when (it.itemId) {
+                    1 -> { Reserve.prefs(this@MainActivity).wifiOnly = !it.isChecked; Reserve.downloads(this@MainActivity).setPaused(false) }
+                    2 -> startActivity(Intent(this@MainActivity, DownloadsActivity::class.java))
+                }
+                true
+            }
+            show()
+        }
+    }
+
+    private fun refresh() {
+        val store = Reserve.store(this)
+        val catalog = Reserve.catalog(this)
+        val installed = catalog.filter { store.isInstalled(it.id) }
+        val uses = store.uses().also { u -> Reserve.learnLabels(this, u.map { it.app }) }
+        val jobs = Reserve.downloads(this).snapshot().associateBy { it.model.id }
+
+        // Résumé : place prise, par rubrique, et place évitée (un modèle servi à N apps = N − 1 copies évitées).
+        summary.removeAllViews()
+        if (installed.isNotEmpty()) {
+            val total = installed.sumOf { it.sizeBytes }
+            val apps = uses.filter { u -> installed.any { it.id == u.model } }.map { Reserve.appName(it.app) }.distinct()
+            val saved = installed.sumOf { m -> m.sizeBytes * (uses.filter { it.model == m.id }.map { Reserve.appName(it.app) }.distinct().size - 1).coerceAtLeast(0) }
+            val byGroup = Group.entries.map { g -> g to installed.filter { it.group == g }.sumOf { it.sizeBytes } }.filter { it.second > 0 }
+            val stack = Stack(this, p.line).apply {
+                parts = byGroup.map { (g, b) -> b.toFloat() / total to p.group(g) }
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8)).apply { setMargins(0, dp(12), 0, dp(8)) }
+            }
+            val legend = horizontal().apply {
+                byGroup.forEach { (g, b) ->
+                    addView(View(this@MainActivity).apply { background = rounded(p.group(g), 2f); layoutParams = LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(5) } })
+                    addView(text("${g.label} ${Format.size(b)}", 12f, p.muted).apply { setPadding(0, 0, dp(12), 0) })
+                }
+            }
+            val head = horizontal(
+                text(Format.size(total), 28f, p.ink, true),
+                text("sur le téléphone", 13f, p.muted).apply { setPadding(dp(6), dp(6), 0, 0) },
+                space(weight = 1f),
+                text(if (apps.isEmpty()) "aucune app encore" else apps.joinToString(" · "), 12.5f, p.acc),
+            ).apply { gravity = Gravity.BOTTOM }
+            val c = card(head, stack, android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(legend) })
+            if (saved > 0) c.addView(text("${Format.size(saved)} évités : chaque modèle n'existe qu'une fois", 12.5f, p.acc).apply { setPadding(0, dp(6), 0, 0) })
+            c.setPadding(dp(16), dp(14), dp(16), dp(14))
+            summary.addView(c)
+        } else {
+            summary.addView(card(
+                text("Aucun modèle pour l'instant", 17f, p.ink, true),
+                text("Installez ici les modèles dont Verbatim et Touche ont besoin, ou laissez-les vous les demander. Chaque modèle n'existera qu'une fois sur le téléphone.", 13.5f, p.muted).apply { setPadding(0, dp(4), 0, 0) },
+            ).apply { setPadding(dp(16), dp(14), dp(16), dp(14)) })
+        }
+
+        // Onglets.
+        chips.removeAllViews()
+        fun chip(label: String, t: Tab) = text(label, 13f, if (tab == t) p.acc else p.muted, tab == t).apply {
+            setPadding(dp(14), dp(7), dp(14), dp(7))
+            background = if (tab == t) rounded(p.soft, 20f) else rounded(p.bg, 20f, p.line)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) }
+            setOnClickListener { tab = t; refresh() }
+        }
+        chips.addView(chip("Installés · ${installed.size}", Tab.INSTALLED))
+        chips.addView(chip("Catalogue · ${catalog.size}", Tab.CATALOG))
+        chips.addView(chip("Verbatim", Tab.VERBATIM))
+        chips.addView(chip("Touche", Tab.TOUCHE))
+
+        // Liste.
+        fun usedBy(m: ModelSpec, app: String) = uses.any { it.model == m.id && Reserve.appName(it.app) == app }
+        val shown = when (tab) {
+            Tab.INSTALLED -> catalog.filter { store.isInstalled(it.id) || jobs.containsKey(it.id) }
+            Tab.CATALOG -> catalog
+            Tab.VERBATIM -> catalog.filter { usedBy(it, "Verbatim") }
+            Tab.TOUCHE -> catalog.filter { usedBy(it, "Touche") }
+        }
+        list.removeAllViews()
+        if (shown.isEmpty()) {
+            list.addView(text(when (tab) {
+                Tab.INSTALLED -> "Rien d'installé. L'onglet Catalogue liste tout ce qui peut l'être."
+                Tab.VERBATIM, Tab.TOUCHE -> "Cette app n'a encore emprunté aucun modèle à Réserve."
+                else -> ""
+            }, 14f, p.muted).apply { setPadding(dp(20), dp(16), dp(20), dp(16)) })
+        }
+        for (g in Group.entries) {
+            val ms = shown.filter { it.group == g }.sortedWith(compareBy({ it.kind == "tts-data" }, { it.languages.firstOrNull() }, { it.title }))
+            if (ms.isEmpty()) continue
+            list.addView(groupHeader(g.label))
+            ms.forEachIndexed { i, m ->
+                if (i > 0) list.addView(divider())
+                list.addView(modelRow(m, store.isInstalled(m.id), jobs[m.id], uses.filter { it.model == m.id }.map { it.app }.distinctBy { Reserve.appName(it) }))
+            }
+        }
+        list.addView(space(h = 16))
+    }
+
+    private fun modelRow(m: ModelSpec, installed: Boolean, job: com.didyme.reserve.store.Job?, apps: List<String>): View {
+        val desc = horizontal(text(listOf(Format.size(m.sizeBytes), m.subtitle).filter { it.isNotEmpty() }.joinToString(" · "), 12.5f, p.muted))
+        apps.forEach { desc.addView(badge(it, 16)) }
+        val mid = vertical(text(m.title, 15f, p.ink, true).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END }, desc)
+        val trailing: View = when {
+            installed -> text("Installé", 12.5f, p.acc)
+            job != null -> vertical(
+                text(phaseLabel(job), 12f, if (job.phase == Phase.FAILED) p.risk else p.muted).apply { gravity = Gravity.END },
+                Bar(this, p.line, p.acc).apply {
+                    fraction = job.done.toFloat() / m.sizeBytes
+                    layoutParams = LinearLayout.LayoutParams(dp(56), dp(4)).apply { topMargin = dp(5); gravity = Gravity.END }
+                },
+            ).apply { gravity = Gravity.END }
+            else -> smallButton("Installer") { Install.ask(this, listOf(m)) }
+        }
+        return horizontal(rowIcon(groupIcon(m.group)), mid.apply {
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(10) }
+        }, trailing).apply {
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(p.line), null, rounded(0xFFFFFFFF.toInt(), 0f))
+            setOnClickListener { startActivity(Intent(this@MainActivity, ModelActivity::class.java).putExtra(ModelActivity.EXTRA_ID, m.id)) }
+        }
+    }
+}
+
+/** Texte court de l'état d'un téléchargement. */
+fun phaseLabel(j: com.didyme.reserve.store.Job): String = when (j.phase) {
+    Phase.RUNNING -> "${(j.done * 100 / j.model.sizeBytes.coerceAtLeast(1))} %"
+    Phase.VERIFYING -> "Vérification"
+    Phase.WAITING -> "En attente"
+    Phase.WAITING_WIFI -> "Attend le Wi-Fi"
+    Phase.WAITING_NETWORK -> "Attend le réseau"
+    Phase.FAILED -> "Échec"
+    Phase.DONE -> "Installé"
+}

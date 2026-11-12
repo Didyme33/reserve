@@ -1,0 +1,62 @@
+package com.didyme.reserve
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.net.Uri
+import com.didyme.reserve.catalog.Catalog
+import com.didyme.reserve.catalog.ModelSpec
+import com.didyme.reserve.store.Downloads
+import com.didyme.reserve.store.Store
+import java.io.File
+
+/** Ce que partagent les écrans, le service et le fournisseur (un seul processus). */
+object Reserve {
+    const val AUTHORITY = "com.didyme.reserve.models"
+    const val PERMISSION = "com.didyme.reserve.permission.MODELS"
+    val MODELS_URI: Uri = Uri.parse("content://$AUTHORITY/models")
+
+    /** Les apps qui empruntent des modèles, et leur pastille. */
+    val APPS = mapOf("com.didyme.verbatim" to "Verbatim", "com.didyme.touche" to "Touche")
+
+    private var catalog: List<ModelSpec>? = null
+    private var store: Store? = null
+    private var downloads: Downloads? = null
+    private var prefs: Prefs? = null
+
+    @Synchronized fun catalog(ctx: Context): List<ModelSpec> = catalog ?: Catalog.parse(
+        ctx.assets.open("catalog.json").bufferedReader().use { it.readText() }
+    ).also { catalog = it }
+
+    fun model(ctx: Context, id: String) = catalog(ctx).firstOrNull { it.id == id }
+
+    @Synchronized fun store(ctx: Context): Store =
+        store ?: Store(File(ctx.applicationContext.noBackupFilesDir, "models")).also { store = it }
+
+    @Synchronized fun downloads(ctx: Context): Downloads =
+        downloads ?: Downloads(ctx.applicationContext).also { downloads = it }
+
+    @Synchronized fun prefs(ctx: Context): Prefs = prefs ?: Prefs(ctx.applicationContext).also { prefs = it }
+
+    /** Prévient les apps abonnées (Verbatim, Touche) et les écrans qu'un modèle a changé. */
+    fun notifyModelsChanged(ctx: Context) = ctx.contentResolver.notifyChange(MODELS_URI, null)
+
+    /** Nom d'app lisible : « Verbatim » ; sinon le nom que l'app se donne ; sinon son paquet. */
+    fun appName(pkg: String) = APPS[pkg.removeSuffix(".debug")] ?: labels[pkg] ?: pkg
+
+    private val labels = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** Retient le nom affiché des apps qui empruntent (appelé quand on a un contexte). */
+    fun learnLabels(ctx: Context, pkgs: Collection<String>) {
+        val pm = ctx.packageManager
+        for (pkg in pkgs) if (!labels.containsKey(pkg) && APPS[pkg.removeSuffix(".debug")] == null) {
+            runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull()?.let { labels[pkg] = it }
+        }
+    }
+}
+
+class Prefs(ctx: Context) {
+    private val sp: SharedPreferences = ctx.getSharedPreferences("reserve", Context.MODE_PRIVATE)
+    var wifiOnly: Boolean
+        get() = sp.getBoolean("wifi_only", true)
+        set(v) = sp.edit().putBoolean("wifi_only", v).apply()
+}

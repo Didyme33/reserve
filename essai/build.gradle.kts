@@ -1,0 +1,54 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+}
+
+// « Essai de prêt » : vérifie sur le téléphone qu'une autre app peut emprunter les modèles de
+// Réserve et les faire tourner (voix Piper par sherpa-onnx, Gemma 4 par LiteRT-LM). Le code de
+// `com.didyme.reserve.client` (et `cpp/reserve_fs.c`) est celui que reprendront Verbatim et Touche.
+android {
+    namespace = "com.didyme.reserve.essai"
+    compileSdk = 35
+    ndkVersion = "29.0.14206865"
+
+    defaultConfig {
+        applicationId = "com.didyme.reserve.essai"
+        minSdk = 29
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+        ndk { abiFilters += if (project.hasProperty("pixel")) listOf("arm64-v8a") else listOf("arm64-v8a", "x86_64") }
+    }
+
+    externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // Les API C et C++ de sherpa-onnx ne servent pas (on passe par son JNI).
+            excludes += listOf("**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so")
+            useLegacyPackaging = true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+}
+
+dependencies {
+    implementation(files("libs/sherpa-onnx-1.13.8.aar"))
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.0")
+}

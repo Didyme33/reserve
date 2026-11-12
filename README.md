@@ -1,0 +1,93 @@
+# Réserve
+
+**Les modèles d'IA de mes apps Android, en un seul exemplaire.**
+
+Verbatim (dictaphone) et Touche (clavier) ont besoin des mêmes modèles : Gemma 4 pour résumer et
+reformuler, Parakeet et Kroko pour la dictée, Bergamot pour traduire, les voix Piper. Plutôt que
+de les télécharger chacune de leur côté (2,6 Go rien que pour Gemma), elles les empruntent à
+Réserve.
+
+Réserve est **la seule** de la famille à avoir accès au réseau, et seulement à Hugging Face.
+Verbatim et Touche peuvent donc perdre leur permission Réseau : le texte et le son qu'elles
+traitent ne peuvent plus quitter le téléphone, même par erreur.
+
+> État : **v0.1.0**. Téléchargement vérifié, prêt aux apps de la famille, écrans principaux.
+> Verbatim et Touche ne sont pas encore branchés (étapes suivantes).
+
+## Ce que fait l'app
+
+- **Catalogue** : 95 modèles (celui de Verbatim : transcription, traduction, voix, modèles de
+  langage), rangés par usage. Chaque fichier a son URL, sa taille et son empreinte SHA-256.
+- **Téléchargement** : depuis `huggingface.co` et `*.hf.co` seulement ; les redirections sont
+  suivies à la main pour vérifier chaque hôte. Reprise après coupure (`Range`), même après un
+  redémarrage du téléphone. Empreinte vérifiée avant d'accepter un fichier : s'il ne correspond
+  pas, il est effacé, jamais prêté. Wi-Fi seulement par défaut, avec exception possible.
+- **Prêt** : une app de la famille demande un modèle et reçoit, en un seul appel, les
+  descripteurs de tous ses fichiers, en lecture seule. Rien n'est copié.
+- **Utilisé par** : chaque prêt note l'app et l'usage qu'elle déclare (« Verbatim · Résumé »).
+  Supprimer un modèle encore utilisé demande confirmation en disant ce qui ne marchera plus.
+- **Demande d'une app** : Verbatim ou Touche ouvrent une feuille de Réserve (« Verbatim demande un
+  modèle… »). Rien ne se télécharge sans accord.
+
+## Comment une app emprunte un modèle
+
+Android interdit à une app d'ouvrir par son chemin un fichier rangé chez une autre, même par
+`/proc/self/fd/N` (SELinux, vérifié). L'app reçoit donc les **descripteurs** des fichiers, qu'elle
+peut lire et projeter en mémoire. Mais les moteurs (LiteRT-LM, sherpa-onnx, Bergamot, llama.cpp)
+veulent un chemin.
+
+Une petite couche native, `essai/src/main/cpp/reserve_fs.c`, fait le lien : dans la bibliothèque
+du moteur seulement, elle remplace les appels `open`, `fopen`, `stat`, `opendir`… (table
+d'imports). Un chemin `/reserve/<modèle>/<fichier>` rend une copie du descripteur prêté ; les
+autres chemins vont à la libc sans changement.
+
+```kotlin
+// Dans Verbatim ou Touche (code de essai/src/main/java/com/didyme/reserve/client)
+val dir = Reserve.lend(context, "gemma-4-e2b-litert", "Résumé")   // « /reserve/gemma-4-e2b-litert »
+System.loadLibrary("litertlm_jni")
+ReserveFs.hook("liblitertlm_jni.so")
+Engine(EngineConfig(modelPath = "$dir/gemma-4-E2B-it.litertlm", …))
+```
+
+Vérifié sur émulateur : Gemma 4 E2B (2,59 Go, LiteRT-LM) répond, une voix Piper avec ses 355
+fichiers de prononciation parle. Le cache de calcul de LiteRT reste propre à chaque app.
+
+## Interface pour les apps
+
+| Quoi | Comment |
+|---|---|
+| Permission | `com.didyme.reserve.permission.MODELS`, niveau signature : seules les apps signées avec la même clé |
+| État des modèles | `query content://com.didyme.reserve.models/models` → `id, name, kind, size, installed, present, phase` (notifié à chaque changement) |
+| Emprunter | `call("lend", id, {purpose})` → `paths[]`, `fds[]` (ou `error`) |
+| Un seul fichier | `openFile content://com.didyme.reserve.models/files/<id>/<chemin>` |
+| Demander un téléchargement | `Intent("com.didyme.reserve.action.INSTALL")` + `ids[]`, `purpose` |
+
+## Essai de prêt
+
+Le module `essai` est une petite app **sans permission Réseau** qui emprunte à Réserve la voix
+française puis Gemma 4 (GPU ou CPU) et affiche ce qui marche, avec un rapport à copier. Elle sert
+à vérifier le prêt sur le téléphone avant de brancher Verbatim et Touche.
+
+## Architecture
+
+```
+app/src/main/java/com/didyme/reserve/
+├── Reserve.kt            catalogue, magasin, file, réglages (partagés)
+├── ModelsProvider.kt     prêt aux autres apps (permission signature)
+├── catalog/              catalogue (Kotlin pur)
+├── store/                Store (fichiers, empreintes, usages, réseau), Downloads (file), DownloadService
+└── ui/                   Accueil, Modèle, Téléchargements, Demande d'une app
+essai/                    app d'essai + code client (ReserveFs.kt, Reserve.kt, reserve_fs.c)
+```
+
+Kotlin et vues Android, **aucune dépendance** pour Réserve elle-même (225 Ko).
+
+## Compiler
+
+```
+./gradlew :app:assembleRelease                 # Réserve
+./gradlew :essai:assembleRelease -Ppixel       # Essai de prêt, arm64 seulement
+./gradlew :app:testDebugUnitTest               # tests JVM
+```
+
+Le catalogue `app/src/main/assets/catalog.json` est généré dans Verbatim (`bench-src/gen_catalog.py`).

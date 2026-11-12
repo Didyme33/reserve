@@ -1,0 +1,13 @@
+# Build
+build/
+.gradle/
+.kotlin/
+*.apk
+dist/
+
+# Local
+local.properties
+.idea/
+*.iml
+.DS_Store
+*.log

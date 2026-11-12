@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Déclarée aussi ici : si l'app est installée avant Réserve, la permission existe déjà. -->
+    <permission
+        android:name="com.didyme.reserve.permission.MODELS"
+        android:label="Emprunter les modèles de Réserve"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.didyme.reserve.permission.MODELS" />
+    <queries>
+        <package android:name="com.didyme.reserve" />
+    </queries>
+    <!-- Pas de permission INTERNET : tout vient de Réserve. -->
+    <application
+        android:allowBackup="false"
+        android:icon="@android:drawable/ic_menu_compass"
+        android:label="Essai de prêt"
+        android:theme="@android:style/Theme.DeviceDefault.DayNight">
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
