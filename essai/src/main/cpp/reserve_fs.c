@@ -52,10 +52,50 @@ static int is_dir(const char *path) {
     return found;
 }
 
-/** Nouveau descripteur sur le fichier prêté, au début (les copies partagent la position). */
+static JavaVM *vm;
+static jclass fsClass;
+static jmethodID openMethod;
+
+JNIEXPORT jint JNI_OnLoad(JavaVM *v, void *reserved) {
+    vm = v;
+    JNIEnv *env;
+    if ((*vm)->GetEnv(vm, (void **) &env, JNI_VERSION_1_6) != JNI_OK) return JNI_ERR;
+    jclass c = (*env)->FindClass(env, "com/didyme/reserve/client/ReserveFs");
+    if (c) {
+        fsClass = (*env)->NewGlobalRef(env, c);
+        openMethod = (*env)->GetStaticMethodID(env, c, "open", "(Ljava/lang/String;)I");
+    }
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    return JNI_VERSION_1_6;
+}
+
+/**
+ * Descripteur NEUF demandé à Réserve (par Kotlin) : sa position de lecture est indépendante. Les
+ * copies (dup) d'un même descripteur partagent leur position : deux fils qui liraient le même
+ * fichier en parallèle se mélangeraient. -1 si l'appel est impossible.
+ */
+static int fresh(const char *path) {
+    if (!vm || !openMethod) return -1;
+    JNIEnv *env = NULL;
+    int attached = 0;
+    if ((*vm)->GetEnv(vm, (void **) &env, JNI_VERSION_1_6) == JNI_EDETACHED) {
+        if ((*vm)->AttachCurrentThread(vm, &env, NULL) != JNI_OK) return -1;
+        attached = 1;
+    }
+    jstring s = (*env)->NewStringUTF(env, path);
+    int fd = (*env)->CallStaticIntMethod(env, fsClass, openMethod, s);
+    if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); fd = -1; }
+    (*env)->DeleteLocalRef(env, s);
+    if (attached) (*vm)->DetachCurrentThread(vm);
+    return fd;
+}
+
+/** Un descripteur pour le fichier prêté : neuf si possible, sinon une copie remise au début. */
 static int reopen(const char *path) {
     int fd = lookup(path);
     if (fd < 0) { errno = ENOENT; return -1; }
+    int f = fresh(path);
+    if (f >= 0) return f;
     int d = fcntl(fd, F_DUPFD_CLOEXEC, 0);
     if (d >= 0) lseek(d, 0, SEEK_SET);
     return d;

@@ -33,6 +33,7 @@ object Reserve {
      * dossier. [purpose] s'affiche dans Réserve (« Résumé »). Lève une exception si Réserve refuse.
      */
     fun lend(ctx: Context, id: String, purpose: String): String {
+        ReserveFs.resolver = ctx.applicationContext.contentResolver
         val b = ctx.contentResolver.call(Uri.parse("content://$AUTHORITY"), "lend", id, Bundle().apply { putString("purpose", purpose) })
             ?: error("Réserve ne répond pas")
         b.getString("error")?.let { error(it) }

@@ -9,6 +9,23 @@ package com.didyme.reserve.client
 object ReserveFs {
     init { System.loadLibrary("reservefs") }
 
+    /** Pour demander à Réserve un descripteur neuf à chaque ouverture (voir [open]). */
+    @Volatile var resolver: android.content.ContentResolver? = null
+
+    /**
+     * Appelé par la couche native à chaque ouverture d'un chemin `/reserve/<id>/<chemin>` : un
+     * descripteur neuf, avec sa propre position de lecture. -1 en cas d'échec (la couche se rabat
+     * alors sur une copie du descripteur prêté).
+     */
+    /** Ouvertures servies par un descripteur neuf (pour le diagnostic). */
+    val opened = java.util.concurrent.atomic.AtomicInteger()
+
+    @JvmStatic fun open(path: String): Int = try {
+        val rel = path.removePrefix("/reserve/")
+        val uri = android.net.Uri.parse("content://${Reserve.AUTHORITY}/files/" + android.net.Uri.encode(rel, "/"))
+        (resolver?.openFileDescriptor(uri, "r")?.detachFd() ?: -1).also { if (it >= 0) opened.incrementAndGet() }
+    } catch (_: Exception) { -1 }
+
     /** Branche la couche sur une bibliothèque déjà chargée (« liblitertlm_jni.so ») ; renvoie le nombre d'imports remplacés. */
     @JvmStatic external fun hook(lib: String): Int
 
