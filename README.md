@@ -11,7 +11,7 @@ Réserve est **la seule** de la famille à avoir accès au réseau, et seulement
 Verbatim et Touche peuvent donc perdre leur permission Réseau : le texte et le son qu'elles
 traitent ne peuvent plus quitter le téléphone, même par erreur.
 
-> État : **v0.2.0**. Téléchargement vérifié, prêt aux apps de la famille, reprise des modèles de
+> État : **v0.2.1**. Téléchargement vérifié, prêt aux apps de la famille, reprise des modèles de
 > Verbatim. Verbatim 0.8 emprunte ses modèles à Réserve et n'a plus de permission Réseau.
 > Touche se branchera ensuite.
 
