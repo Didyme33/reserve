@@ -11,8 +11,9 @@ Réserve est **la seule** de la famille à avoir accès au réseau, et seulement
 Verbatim et Touche peuvent donc perdre leur permission Réseau : le texte et le son qu'elles
 traitent ne peuvent plus quitter le téléphone, même par erreur.
 
-> État : **v0.1.0**. Téléchargement vérifié, prêt aux apps de la famille, écrans principaux.
-> Verbatim et Touche ne sont pas encore branchés (étapes suivantes).
+> État : **v0.2.0**. Téléchargement vérifié, prêt aux apps de la famille, reprise des modèles de
+> Verbatim. Verbatim 0.8 emprunte ses modèles à Réserve et n'a plus de permission Réseau.
+> Touche se branchera ensuite.
 
 ## Ce que fait l'app
 
@@ -28,6 +29,10 @@ traitent ne peuvent plus quitter le téléphone, même par erreur.
   Supprimer un modèle encore utilisé demande confirmation en disant ce qui ne marchera plus.
 - **Demande d'une app** : Verbatim ou Touche ouvrent une feuille de Réserve (« Verbatim demande un
   modèle… »). Rien ne se télécharge sans accord.
+- **Reprendre les modèles de Verbatim** : une seule fois, sans rien retélécharger. Réserve vérifie
+  d'abord que Verbatim sait emprunter un modèle (sinon rien ne bouge), puis, modèle par modèle,
+  copie les fichiers que Verbatim lui montre en lecture seule, vérifie leur empreinte, et demande à
+  Verbatim d'effacer sa copie. Il ne faut de place que pour le plus gros modèle.
 
 ## Comment une app emprunte un modèle
 
@@ -61,6 +66,9 @@ fichiers de prononciation parle. Le cache de calcul de LiteRT reste propre à ch
 | Emprunter | `call("lend", id, {purpose})` → `paths[]`, `fds[]` (ou `error`) |
 | Un seul fichier | `openFile content://com.didyme.reserve.models/files/<id>/<chemin>` |
 | Demander un téléchargement | `Intent("com.didyme.reserve.action.INSTALL")` + `ids[]`, `purpose` |
+
+Côté Verbatim (`com.didyme.verbatim.models`, même permission) : `query …/models` (modèles encore
+chez Verbatim), `openFile …/files/<id>/<chemin>`, `call("check")`, `call("release", id)`.
 
 ## Essai de prêt
 

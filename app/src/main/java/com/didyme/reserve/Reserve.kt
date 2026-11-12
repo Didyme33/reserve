@@ -22,6 +22,9 @@ object Reserve {
     private var store: Store? = null
     private var downloads: Downloads? = null
     private var prefs: Prefs? = null
+    private var transfer: com.didyme.reserve.store.Transfer? = null
+
+    @Synchronized fun transfer(ctx: Context) = transfer ?: com.didyme.reserve.store.Transfer(ctx.applicationContext).also { transfer = it }
 
     @Synchronized fun catalog(ctx: Context): List<ModelSpec> = catalog ?: Catalog.parse(
         ctx.assets.open("catalog.json").bufferedReader().use { it.readText() }
@@ -44,6 +47,11 @@ object Reserve {
     fun appName(pkg: String) = APPS[pkg.removeSuffix(".debug")] ?: labels[pkg] ?: pkg
 
     private val labels = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** Les apps encore installées (les usages d'une app désinstallée ne s'affichent plus). */
+    fun installedApps(ctx: Context, pkgs: Collection<String>): Set<String> = pkgs.filter { pkg ->
+        runCatching { ctx.packageManager.getApplicationInfo(pkg, 0) }.isSuccess
+    }.toSet()
 
     /** Retient le nom affiché des apps qui empruntent (appelé quand on a un contexte). */
     fun learnLabels(ctx: Context, pkgs: Collection<String>) {

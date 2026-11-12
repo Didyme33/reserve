@@ -84,7 +84,7 @@ class ModelActivity : Screen() {
 
         // Qui s'en sert.
         body.addView(groupHeader("Utilisé par"))
-        val uses = store.uses().filter { it.model == model.id }.sortedByDescending { it.lastUsed }.also { u -> Reserve.learnLabels(this, u.map { it.app }) }
+        val uses = store.uses().filter { it.model == model.id }.let { u -> val live = Reserve.installedApps(this, u.map { it.app }.toSet()); u.filter { it.app in live } }.sortedByDescending { it.lastUsed }.also { u -> Reserve.learnLabels(this, u.map { it.app }) }
         if (uses.isEmpty()) {
             body.addView(text("Aucune app ne l'a encore emprunté.", 14f, p.muted).apply { setPadding(dp(20), dp(4), dp(20), dp(4)) })
         } else uses.forEach { u ->

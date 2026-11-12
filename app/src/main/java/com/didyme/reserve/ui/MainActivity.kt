@@ -53,10 +53,17 @@ class MainActivity : Screen() {
         if (Reserve.store(this).let { s -> Reserve.catalog(this).none { s.isInstalled(it.id) } }) tab = Tab.CATALOG
     }
 
+    /** Modèles encore chez Verbatim (lu à chaque retour sur l'écran, hors fil principal). */
+    @Volatile private var transferPending: List<ModelSpec> = emptyList()
+
     override fun onResume() {
         super.onResume()
         Reserve.downloads(this).addListener(listener)
         refresh()
+        Thread {
+            val p = Reserve.transfer(this).pending()
+            if (p != transferPending) { transferPending = p; main.post { refresh() } }
+        }.start()
     }
 
     override fun onPause() {
@@ -83,7 +90,8 @@ class MainActivity : Screen() {
         val store = Reserve.store(this)
         val catalog = Reserve.catalog(this)
         val installed = catalog.filter { store.isInstalled(it.id) }
-        val uses = store.uses().also { u -> Reserve.learnLabels(this, u.map { it.app }) }
+        val uses = store.uses().let { u -> val live = Reserve.installedApps(this, u.map { it.app }.toSet()); u.filter { it.app in live } }
+            .also { u -> Reserve.learnLabels(this, u.map { it.app }) }
         val jobs = Reserve.downloads(this).snapshot().associateBy { it.model.id }
 
         // Résumé : place prise, par rubrique, et place évitée (un modèle servi à N apps = N − 1 copies évitées).
@@ -107,7 +115,7 @@ class MainActivity : Screen() {
                 text(Format.size(total), 28f, p.ink, true),
                 text("sur le téléphone", 13f, p.muted).apply { setPadding(dp(6), dp(6), 0, 0) },
                 space(weight = 1f),
-                text(if (apps.isEmpty()) "aucune app encore" else apps.joinToString(" · "), 12.5f, p.acc),
+                text(when (apps.size) { 0 -> "aucune app encore"; 1 -> apps[0]; else -> "${apps.size} apps" }, 12.5f, p.acc).apply { maxLines = 1 },
             ).apply { gravity = Gravity.BOTTOM }
             val c = card(head, stack, android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(legend) })
             if (saved > 0) c.addView(text("${Format.size(saved)} évités : chaque modèle n'existe qu'une fois", 12.5f, p.acc).apply { setPadding(0, dp(6), 0, 0) })
@@ -118,6 +126,16 @@ class MainActivity : Screen() {
                 text("Aucun modèle pour l'instant", 17f, p.ink, true),
                 text("Installez ici les modèles dont Verbatim et Touche ont besoin, ou laissez-les vous les demander. Chaque modèle n'existera qu'une fois sur le téléphone.", 13.5f, p.muted).apply { setPadding(0, dp(4), 0, 0) },
             ).apply { setPadding(dp(16), dp(14), dp(16), dp(14)) })
+        }
+
+        // Verbatim a encore des modèles à elle : proposer de les reprendre (une seule fois).
+        val pending = transferPending
+        if (pending.isNotEmpty() && !Reserve.transfer(this).running) {
+            summary.addView(card(
+                text("Reprendre les modèles de Verbatim", 16f, p.ink, true),
+                text("${pending.size} modèles, ${Format.size(pending.sumOf { it.sizeBytes })}, sont encore rangés dans Verbatim. Les reprendre évite les doublons et rien n'est retéléchargé.", 13.5f, p.muted).apply { setPadding(0, dp(4), 0, dp(10)) },
+                button("Voir le transfert", Kind.PRIMARY) { startActivity(Intent(this, TransferActivity::class.java)) },
+            ).apply { setPadding(dp(16), dp(14), dp(16), dp(14)); background = rounded(p.soft, 18f) })
         }
 
         // Onglets.

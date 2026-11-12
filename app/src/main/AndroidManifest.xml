@@ -6,6 +6,8 @@
         android:name="com.didyme.reserve.permission.MODELS"
         android:label="Emprunter les modèles de Réserve"
         android:protectionLevel="signature" />
+    <!-- Réserve aussi s'en sert : pour lire les anciens modèles de Verbatim lors du transfert. -->
+    <uses-permission android:name="com.didyme.reserve.permission.MODELS" />
 
     <!-- Réserve est la seule de la famille à contacter le réseau, et seulement Hugging Face. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -13,6 +15,14 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Apps de la famille : transfert de leurs anciens modèles, noms affichés. -->
+    <queries>
+        <package android:name="com.didyme.verbatim" />
+        <package android:name="com.didyme.verbatim.debug" />
+        <package android:name="com.didyme.touche" />
+        <package android:name="com.didyme.reserve.essai" />
+    </queries>
 
     <application
         android:allowBackup="false"
@@ -29,6 +39,7 @@
         </activity>
         <activity android:name=".ui.ModelActivity" android:exported="false" />
         <activity android:name=".ui.DownloadsActivity" android:exported="false" />
+        <activity android:name=".ui.TransferActivity" android:exported="false" />
 
         <!-- Une app de la famille demande des modèles. -->
         <activity
