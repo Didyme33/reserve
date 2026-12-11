@@ -15,6 +15,12 @@ traitent ne peuvent plus quitter le téléphone, même par erreur.
 > Verbatim. Verbatim 0.8 emprunte ses modèles à Réserve et n'a plus de permission Réseau.
 > Touche se branchera ensuite.
 
+<p align="center">
+  <img src="docs/captures/installes.png" width="270" alt="Les modèles installés, la place occupée et les apps qui empruntent chacun d'eux">
+  <img src="docs/captures/catalogue.png" width="270" alt="Le catalogue : Gemma, Qwen, TranslateGemma, Kroko…">
+  <img src="docs/captures/verbatim.png" width="270" alt="Les modèles que Verbatim emprunte à Réserve">
+</p>
+
 ## Ce que fait l'app
 
 - **Catalogue** : 95 modèles (celui de Verbatim : transcription, traduction, voix, modèles de
