@@ -99,3 +99,7 @@ Kotlin et vues Android, **aucune dépendance** pour Réserve elle-même (225 Ko)
 ```
 
 Le catalogue `app/src/main/assets/catalog.json` est généré dans Verbatim (`bench-src/gen_catalog.py`).
+
+## Licence
+
+GNU GPL v3 : voir `LICENSE`.
