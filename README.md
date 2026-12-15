@@ -68,12 +68,13 @@ autres chemins vont à la libc sans changement.
 ```kotlin
 // Dans Verbatim ou Touche (code de essai/src/main/java/com/didyme/reserve/client)
 val dir = Reserve.lend(context, "gemma-4-e2b-litert", "Résumé")   // « /reserve/gemma-4-e2b-litert »
-System.loadLibrary("litertlm_jni")
-ReserveFs.hook("liblitertlm_jni.so")
+// LiteRT-LM ≥ 0.20 (obligatoire pour le Gemma épinglé, à poids externes) : libLiteRt.so lit ces
+// poids, elle se branche aussi.
+for (lib in listOf("LiteRt", "litertlm_jni")) { System.loadLibrary(lib); ReserveFs.hook("lib$lib.so") }
 Engine(EngineConfig(modelPath = "$dir/gemma-4-E2B-it.litertlm", …))
 ```
 
-Vérifié sur émulateur : Gemma 4 E2B (2,59 Go, LiteRT-LM) répond, une voix Piper avec ses 355
+Vérifié sur émulateur : Gemma 4 E2B (2,59 Go, LiteRT-LM 0.18, version d’avant le 14/12/2026) répond, une voix Piper avec ses 355
 fichiers de prononciation parle. Le cache de calcul de LiteRT reste propre à chaque app.
 
 ## Interface pour les apps

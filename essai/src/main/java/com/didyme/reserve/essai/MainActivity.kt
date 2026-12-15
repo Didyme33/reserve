@@ -181,7 +181,7 @@ class MainActivity : Activity() {
             val dir = Reserve.lend(this, "gemma-4-e2b-litert", "Essai de prêt")
             log("  prêt : ${ms(t0)} ms")
             step("branchement de la couche (Gemma)")
-            hook("liblitertlm_jni.so")
+            hook("libLiteRt.so", "liblitertlm_jni.so") // LiteRT-LM 0.20 : poids externes lus par libLiteRt.so
             step("chargement de Gemma sur le $unit (la 1re fois sur le GPU, compilation : peut être long)")
             val cache = File(noBackupFilesDir, "litertlm-cache").apply { mkdirs() }
             val t1 = System.nanoTime()

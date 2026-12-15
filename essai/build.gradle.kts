@@ -48,7 +48,13 @@ kotlin {
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
+
+// LiteRT 2.x tire les bibliothèques Google Play (livraison de modèles par le Play Store) : jamais utilisées.
+configurations.configureEach {
+    exclude(group = "com.google.android.play")
+    exclude(group = "com.google.android.gms")
+}
 dependencies {
     implementation(files("libs/sherpa-onnx-1.13.8.aar"))
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.0")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
 }

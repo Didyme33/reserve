@@ -185,22 +185,41 @@ class VersionsArchiveTest {
 
     // --- versions remplacées ---------------------------------------------------------------------
 
+    /**
+     * Gemma 4 E2B LiteRT tel qu'épinglé jusqu'à Réserve 0.2.3 (révision 0cf3bf1), avant que Google
+     * ne publie la version du 14/12/2026, épinglée depuis 0.2.4 : les tests de remplacement partent de là.
+     */
+    private val oldGemma by lazy {
+        val g = catalog.first { it.id == "gemma-4-e2b-litert" }
+        g.copy(sizeBytes = 2588147712, files = listOf(g.files.single().copy(size = 2588147712,
+            sha256 = "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c",
+            url = "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/0cf3bf1bda4b23e529296ca85ea8ba97807e027c/gemma-4-E2B-it.litertlm")))
+    }
+    private val oldCatalog by lazy { catalog.map { if (it.id == oldGemma.id) oldGemma else it } }
+
+    @Test fun catalogPinsTheGemmaOf14December() {
+        val f = catalog.first { it.id == "gemma-4-e2b-litert" }.files.single()
+        assertEquals("3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415", f.sha256)
+        assertEquals(2481831936, f.size)
+        assertTrue(f.url.contains("/resolve/ee5aff3ceb300961612fa38b314dd4ff8dfabea0/"))
+    }
+
     @Test fun replacementsApplyOnlyWhileTheCatalogIsUnchanged() {
-        val gemma = catalog.first { it.id == "gemma-4-e2b-litert" }
+        val gemma = oldGemma
         val f = gemma.files.single()
         val r = Replacement(gemma.id, 1, "huggingface", listOf(ReplacedFile(f.path, f.sha256, "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
             2481831936, "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/ee5aff3ceb300961612fa38b314dd4ff8dfabea0/gemma-4-E2B-it.litertlm",
             "ee5aff3ceb300961612fa38b314dd4ff8dfabea0", "2026-12-14T23:16:54.000Z", "Update the .litertlm file")))
         val all = Replacements.parse(Replacements.toJson(mapOf(gemma.id to r)))
         assertEquals(r, all[gemma.id])
-        val applied = Replacements.apply(catalog, all)
+        val applied = Replacements.apply(oldCatalog, all)
         val g = applied.first { it.id == gemma.id }
         assertEquals(2481831936, g.sizeBytes)
         assertEquals(r.files[0].url, g.files[0].url)
         assertEquals("2026-12-14", g.replacement!!.published)
-        assertEquals(catalog.filter { it.id != gemma.id }, applied.filter { it.id != gemma.id })
+        assertEquals(oldCatalog.filter { it.id != gemma.id }, applied.filter { it.id != gemma.id })
         // Le catalogue a changé depuis (nouvelle version de Réserve) : le remplacement est oublié.
-        val moved = catalog.map { if (it.id == gemma.id) it.copy(files = listOf(f.copy(sha256 = "0".repeat(64)))) else it }
+        val moved = oldCatalog.map { if (it.id == gemma.id) it.copy(files = listOf(f.copy(sha256 = "0".repeat(64)))) else it }
         assertNull(Replacements.apply(moved, all).first { it.id == gemma.id }.replacement)
     }
 
@@ -238,7 +257,7 @@ class VersionsArchiveTest {
     private val pinnedInfo = """[{"type":"file","oid":"6ee39c6e26084e9e2933a64a2b92231d532df6f7","size":2588147712,"lfs":{"oid":"181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c","size":2588147712,"pointerSize":135},"path":"gemma-4-E2B-it.litertlm"}]"""
 
     @Test fun detectsTheNewGemmaFromPathsInfo() {
-        val gemma = catalog.first { it.id == "gemma-4-e2b-litert" }
+        val gemma = oldGemma
         val repo = { "litert-community/gemma-4-E2B-it-litert-lm" }
         val c = Updates.diff(gemma.files, Updates.parseInfo(pinnedInfo), Updates.parseInfo(mainInfo), repo).single()
         assertEquals("3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415", c.sha256)
@@ -266,9 +285,8 @@ class VersionsArchiveTest {
     @Test fun liveCheckAgainstHuggingFace() {
         assumeTrue(System.getenv("RESERVE_LIVE") == "1")
         val gemma = catalog.first { it.id == "gemma-4-e2b-litert" }
-        val c = Updates.check(gemma).single()
-        assertEquals("3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415", c.sha256)
-        assertTrue(c.url!!.contains("/resolve/ee5aff3c"))
+        // Épinglé sur la dernière révision : rien de neuf (tant que Google ne republie pas).
+        assertTrue(Updates.check(gemma).isEmpty())
         // Un modèle aux nombreux petits fichiers, inchangé.
         assertTrue(Updates.check(catalog.first { it.id == "whisper-tiny" }).isEmpty())
         assertTrue(Updates.check(catalog.first { it.id == "espeak-ng-data" }).isEmpty())
