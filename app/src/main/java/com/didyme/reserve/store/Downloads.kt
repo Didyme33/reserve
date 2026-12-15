@@ -79,7 +79,8 @@ class Downloads(private val ctx: Context) {
 
     fun enqueue(model: ModelSpec, anyNetwork: Boolean = false) {
         val store = Reserve.store(ctx)
-        if (store.isInstalled(model.id)) return
+        // Installé dans une autre version (acceptée depuis, ou abandonnée) : on télécharge la bonne.
+        if (store.isCurrent(model) || Reserve.archives(ctx).busyWith(model.id)) return
         synchronized(lock) {
             val old = jobs[model.id]
             if (old != null && old.phase != Phase.FAILED) { if (anyNetwork && !old.anyNetwork) jobs[model.id] = old.copy(anyNetwork = true); return }
@@ -95,7 +96,7 @@ class Downloads(private val ctx: Context) {
         val job = synchronized(lock) { jobs.remove(id) } ?: return
         save()
         if (job.phase == Phase.RUNNING || job.phase == Phase.VERIFYING) cancelled = id
-        else Reserve.store(ctx).dir(id).takeIf { !Reserve.store(ctx).isInstalled(id) }?.deleteRecursively()
+        else discard(job.model)
         changed()
     }
 
@@ -147,10 +148,11 @@ class Downloads(private val ctx: Context) {
                     lock.wait(15_000)
                 }
             }
-            val job = next!!
+            // La version voulue a pu changer depuis la mise en file (nouvelle version acceptée).
+            val job = next!!.let { j -> Reserve.model(ctx, j.model.id)?.let { j.copy(model = it) } ?: j }
             val id = job.model.id
             cancelled = null
-            set(id) { it.copy(phase = Phase.RUNNING, error = null) }
+            set(id) { it.copy(model = job.model, phase = Phase.RUNNING, error = null) }
             var lastT = System.nanoTime()
             var lastB = job.done
             var speed = 0.0
@@ -177,13 +179,19 @@ class Downloads(private val ctx: Context) {
                 save()
                 Reserve.notifyModelsChanged(ctx)
             } catch (e: StoppedException) {
-                if (cancelled == id) { store.dir(id).deleteRecursively(); cancelled = null }
+                if (cancelled == id) { discard(job.model); cancelled = null }
                 // Sinon : pause ou réseau perdu, le partiel est gardé et la boucle attendra.
             } catch (e: Exception) {
                 set(id) { it.copy(phase = Phase.FAILED, error = e.message ?: e.javaClass.simpleName, speed = 0.0) }
             }
             changed()
         }
+    }
+
+    /** Ce qu'on jette d'un téléchargement annulé : tout, sauf un modèle installé (seulement ses partiels). */
+    private fun discard(model: ModelSpec) {
+        val store = Reserve.store(ctx)
+        if (store.isInstalled(model.id)) store.discardParts(model) else store.dir(model.id).deleteRecursively()
     }
 
     private fun jobOf(id: String) = synchronized(lock) { jobs[id] }

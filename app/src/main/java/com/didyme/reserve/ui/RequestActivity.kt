@@ -66,18 +66,18 @@ class RequestActivity : Screen() {
         sheet.addView(switchRow("Seulement en Wi-Fi", null, wifiOnly) { wifiOnly = it }.apply { setPadding(0, dp(4), 0, dp(4)) })
         val free = StatFs(filesDir.path).availableBytes - size
         sheet.addView(text("Place libre après : ${Format.size(free.coerceAtLeast(0))}", 13f, if (free < 0) p.risk else p.muted).apply { setPadding(0, dp(4), 0, dp(10)) })
+        lateinit var root: FrameLayout
         val later = button("Plus tard") { setResult(RESULT_CANCELED); finish() }
         val go = button("Télécharger ${Format.size(size)}", Kind.PRIMARY) {
-            Install.ask(this, missing, anyNetwork = !wifiOnly)
-            setResult(RESULT_OK)
-            finish()
+            root.visibility = View.INVISIBLE // la question d'une nouvelle version, s'il y en a une, passe devant
+            Install.ask(this, missing, anyNetwork = !wifiOnly) { queued -> setResult(if (queued) RESULT_OK else RESULT_CANCELED); finish() }
         }.apply { isEnabled = free >= 0; alpha = if (free >= 0) 1f else .5f }
         sheet.addView(horizontal(later, go).apply {
             later.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) }
             go.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.4f)
         })
 
-        val root = FrameLayout(this).apply {
+        root = FrameLayout(this).apply {
             setOnClickListener { setResult(RESULT_CANCELED); finish() }
             addView(sheet, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         }

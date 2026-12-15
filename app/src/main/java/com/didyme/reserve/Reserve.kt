@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.net.Uri
 import com.didyme.reserve.catalog.Catalog
 import com.didyme.reserve.catalog.ModelSpec
+import com.didyme.reserve.catalog.Replacements
 import com.didyme.reserve.store.Downloads
 import com.didyme.reserve.store.Store
 import java.io.File
@@ -18,7 +19,9 @@ object Reserve {
     /** Les apps qui empruntent des modèles, et leur pastille. */
     val APPS = mapOf("com.didyme.verbatim" to "Verbatim", "com.didyme.touche" to "Touche")
 
+    private var base: List<ModelSpec>? = null
     private var catalog: List<ModelSpec>? = null
+    private var archives: com.didyme.reserve.store.Archives? = null
     private var store: Store? = null
     private var downloads: Downloads? = null
     private var prefs: Prefs? = null
@@ -26,11 +29,32 @@ object Reserve {
 
     @Synchronized fun transfer(ctx: Context) = transfer ?: com.didyme.reserve.store.Transfer(ctx.applicationContext).also { transfer = it }
 
-    @Synchronized fun catalog(ctx: Context): List<ModelSpec> = catalog ?: Catalog.parse(
+    @Synchronized fun archives(ctx: Context) = archives ?: com.didyme.reserve.store.Archives(ctx.applicationContext).also { archives = it }
+
+    /** Le catalogue tel que publié, avec ses empreintes vérifiées. */
+    @Synchronized fun baseCatalog(ctx: Context): List<ModelSpec> = base ?: Catalog.parse(
         ctx.assets.open("catalog.json").bufferedReader().use { it.readText() }
-    ).also { catalog = it }
+    ).also { base = it }
+
+    /** Le catalogue en usage : celui publié, avec les versions acceptées à sa place. */
+    @Synchronized fun catalog(ctx: Context): List<ModelSpec> = catalog
+        ?: Replacements.apply(baseCatalog(ctx), store(ctx).replacements()).also { catalog = it }
 
     fun model(ctx: Context, id: String) = catalog(ctx).firstOrNull { it.id == id }
+    fun baseModel(ctx: Context, id: String) = baseCatalog(ctx).firstOrNull { it.id == id }
+
+    /** Le catalogue en usage est à relire (une version acceptée a été oubliée). */
+    @Synchronized fun forget() { catalog = null }
+
+    /** Accepte une autre version de [id] (null : revient à celle du catalogue), et prévient les apps. */
+    fun setReplacement(ctx: Context, id: String, r: com.didyme.reserve.catalog.Replacement?) {
+        val before = model(ctx, id)
+        store(ctx).setReplacement(id, r)
+        synchronized(this) { catalog = null }
+        // Un téléchargement partiel de l'ancienne version ne servirait à rien.
+        before?.let { store(ctx).discardParts(it) }
+        notifyModelsChanged(ctx)
+    }
 
     @Synchronized fun store(ctx: Context): Store =
         store ?: Store(File(ctx.applicationContext.noBackupFilesDir, "models")).also { store = it }

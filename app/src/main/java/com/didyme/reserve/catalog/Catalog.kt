@@ -18,6 +18,8 @@ data class ModelSpec(
     val languages: List<String>,
     val sizeBytes: Long,
     val files: List<ModelFile>,
+    /** Version acceptée à la place de celle du catalogue (null : la version vérifiée). */
+    val replacement: Replacement? = null,
 ) {
     val group: Group get() = Group.of(kind)
 

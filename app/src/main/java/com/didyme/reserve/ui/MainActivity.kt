@@ -59,6 +59,7 @@ class MainActivity : Screen() {
     override fun onResume() {
         super.onResume()
         Reserve.downloads(this).addListener(listener)
+        Reserve.archives(this).addListener(listener)
         refresh()
         Thread {
             val p = Reserve.transfer(this).pending()
@@ -68,6 +69,7 @@ class MainActivity : Screen() {
 
     override fun onPause() {
         Reserve.downloads(this).removeListener(listener)
+        Reserve.archives(this).removeListener(listener)
         super.onPause()
     }
 
@@ -75,14 +77,25 @@ class MainActivity : Screen() {
         PopupMenu(this, anchor).apply {
             menu.add(0, 1, 0, "Télécharger seulement en Wi-Fi").apply { isCheckable = true; isChecked = Reserve.prefs(this@MainActivity).wifiOnly }
             menu.add(0, 2, 1, "Téléchargements")
+            menu.add(0, 3, 2, "Importer un modèle…")
             setOnMenuItemClickListener {
                 when (it.itemId) {
+                    3 -> Imports.pick(this@MainActivity)
                     1 -> { Reserve.prefs(this@MainActivity).wifiOnly = !it.isChecked; Reserve.downloads(this@MainActivity).setPaused(false) }
                     2 -> startActivity(Intent(this@MainActivity, DownloadsActivity::class.java))
                 }
                 true
             }
             show()
+        }
+    }
+
+    @Deprecated("Activity sans AndroidX")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data ?: return
+        if (requestCode == Imports.REQ_IMPORT && resultCode == RESULT_OK) Imports.handle(this, uri) { id ->
+            startActivity(Intent(this, ModelActivity::class.java).putExtra(ModelActivity.EXTRA_ID, id))
         }
     }
 
@@ -183,8 +196,10 @@ class MainActivity : Screen() {
         val desc = horizontal(text(listOf(Format.size(m.sizeBytes), m.subtitle).filter { it.isNotEmpty() }.joinToString(" · "), 12.5f, p.muted))
         apps.forEach { desc.addView(badge(it, 16)) }
         val mid = vertical(text(m.title, 15f, p.ink, true).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END }, desc)
+        val op = Reserve.archives(this).op?.takeIf { it.model.id == m.id && it.running }
         val trailing: View = when {
-            installed -> text("Installé", 12.5f, p.acc)
+            op != null -> text("${if (op.kind == com.didyme.reserve.store.Archives.Kind.EXPORT) "Export" else "Import"} ${op.done * 100 / m.sizeBytes.coerceAtLeast(1)} %", 12.5f, p.muted)
+            installed -> text(if (m.replacement != null) "Installé · remplacé" else "Installé", 12.5f, if (m.replacement != null) p.warn else p.acc)
             job != null -> vertical(
                 text(phaseLabel(job), 12f, if (job.phase == Phase.FAILED) p.risk else p.muted).apply { gravity = Gravity.END },
                 Bar(this, p.line, p.acc).apply {

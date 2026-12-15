@@ -40,6 +40,18 @@ traitent ne peuvent plus quitter le téléphone, même par erreur.
   d'abord que Verbatim sait emprunter un modèle (sinon rien ne bouge), puis, modèle par modèle,
   copie les fichiers que Verbatim lui montre en lecture seule, vérifie leur empreinte, et demande à
   Verbatim d'effacer sa copie. Il ne faut de place que pour le plus gros modèle.
+- **Nouvelle version sur Hugging Face** : avant chaque installation, et à la demande depuis la fiche
+  d'un modèle, Réserve compare la révision épinglée à la branche principale du dépôt (deux appels
+  `paths-info`, sans rien télécharger des gros fichiers). Si un fichier a changé, elle le dit sans
+  rien bloquer : date, message de l'auteur, taille et empreinte SHA-256 complète des deux versions.
+  On garde la version vérifiée, ou on prend la nouvelle en connaissance de cause : elle est alors
+  vérifiée contre l'empreinte annoncée par Hugging Face, la fiche affiche « Version remplacée », et
+  on peut revenir à la version vérifiée. Pour un modèle installé, l'ancienne version reste prêtée
+  jusqu'à ce que la nouvelle soit arrivée et contrôlée.
+- **Exporter et importer un modèle** : chaque modèle s'exporte dans un fichier `.tar` (un manifeste
+  `reserve.json`, puis ses fichiers), qui s'ouvre aussi avec `tar` sur un ordinateur. À l'import,
+  sans réseau, chaque fichier est vérifié avant d'être rangé. Une archive d'une autre version que
+  celle en usage demande accord, comme une nouvelle version.
 
 ## Comment une app emprunte un modèle
 
@@ -89,9 +101,11 @@ française puis Gemma 4 (GPU ou CPU) et affiche ce qui marche, avec un rapport �
 app/src/main/java/com/didyme/reserve/
 ├── Reserve.kt            catalogue, magasin, file, réglages (partagés)
 ├── ModelsProvider.kt     prêt aux autres apps (permission signature)
-├── catalog/              catalogue (Kotlin pur)
-├── store/                Store (fichiers, empreintes, usages, réseau), Downloads (file), DownloadService
-└── ui/                   Accueil, Modèle, Téléchargements, Demande d'une app
+├── catalog/              catalogue, versions acceptées à la place (Kotlin pur)
+├── store/                Store (fichiers, registre des empreintes, usages), Net (seul accès réseau),
+│                         Downloads (file), DownloadService, Updates (nouvelles versions),
+│                         Archive + Tar (export/import), Archives (copie en arrière-plan)
+└── ui/                   Accueil, Modèle, Téléchargements, Demande d'une app, Versions, Imports
 essai/                    app d'essai + code client (ReserveFs.kt, Reserve.kt, reserve_fs.c)
 ```
 
