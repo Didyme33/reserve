@@ -24,7 +24,8 @@ traitent ne peuvent plus quitter le téléphone, même par erreur.
 ## Ce que fait l'app
 
 - **Catalogue** : 95 modèles (celui de Verbatim : transcription, traduction, voix, modèles de
-  langage), rangés par usage. Chaque fichier a son URL, sa taille et son empreinte SHA-256.
+  langage), rangés par usage. Chaque fichier a son URL, épinglée sur une révision
+  précise du dépôt Hugging Face, sa taille et son empreinte SHA-256.
 - **Téléchargement** : depuis `huggingface.co` et `*.hf.co` seulement ; les redirections sont
   suivies à la main pour vérifier chaque hôte. Reprise après coupure (`Range`), même après un
   redémarrage du téléphone. Empreinte vérifiée avant d'accepter un fichier : s'il ne correspond
@@ -105,6 +106,9 @@ Kotlin et vues Android, **aucune dépendance** pour Réserve elle-même (225 Ko)
 ```
 
 Le catalogue `app/src/main/assets/catalog.json` est généré dans Verbatim (`bench-src/gen_catalog.py`).
+Toutes ses URL pointent sur une révision vérifiée (`/resolve/<commit>/`), jamais sur `main` :
+quand un auteur remplace un fichier, Réserve continue de télécharger celui dont l'empreinte est au
+catalogue.
 
 ## Licence
 

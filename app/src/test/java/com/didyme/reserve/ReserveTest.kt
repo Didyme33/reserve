@@ -24,6 +24,8 @@ class ReserveTest {
             for (f in m.files) {
                 val u = URL(f.url)
                 assertTrue(f.url, u.protocol == "https" && Catalog.isAllowedHost(u.host))
+                // Épinglé sur une révision : un fichier remplacé sur Hugging Face ne change pas ce qu'on télécharge.
+                assertTrue(f.url, f.url.matches(Regex("https://huggingface\\.co/[^/]+/[^/]+/resolve/[0-9a-f]{40}/.+")))
                 assertTrue(f.path, f.sha256.matches(Regex("[0-9a-f]{64}")))
                 assertFalse(f.path, f.path.startsWith("/") || ".." in f.path.split('/'))
             }
