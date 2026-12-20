@@ -1,5 +1,6 @@
 package com.didyme.reserve.store
 
+import com.didyme.reserve.L
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -26,9 +27,9 @@ class DownloadService : Service() {
     override fun onCreate() {
         super.onCreate()
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "Téléchargements", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL, L("Téléchargements", "Downloads"), NotificationManager.IMPORTANCE_LOW)
         )
-        startForeground(ID, build("Préparation…", 0, 0), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        startForeground(ID, build(L("Préparation…", "Preparing…"), 0, 0), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         Reserve.downloads(this).addListener(listener)
     }
 
@@ -50,11 +51,11 @@ class DownloadService : Service() {
         last = now
         val j = jobs.firstOrNull { it.phase == Phase.RUNNING || it.phase == Phase.VERIFYING } ?: jobs.first()
         val text = when (j.phase) {
-            Phase.VERIFYING -> "Vérification de l'empreinte"
-            Phase.WAITING_WIFI -> "En attente du Wi-Fi"
-            Phase.WAITING_NETWORK -> "En attente du réseau"
+            Phase.VERIFYING -> L("Vérification de l'empreinte", "Verifying the checksum")
+            Phase.WAITING_WIFI -> L("En attente du Wi-Fi", "Waiting for Wi-Fi")
+            Phase.WAITING_NETWORK -> L("En attente du réseau", "Waiting for the network")
             Phase.RUNNING -> "${Format.size(j.done)} sur ${Format.size(j.model.sizeBytes)}" + if (j.speed > 0) " · ${Format.size(j.speed.toLong())}/s" else ""
-            else -> "En attente"
+            else -> L("En attente", "Waiting")
         }
         val title = if (jobs.size > 1) "${j.model.title} (+${jobs.size - 1})" else j.model.title
         getSystemService(NotificationManager::class.java).notify(ID, build(title + " · " + text, j.done, j.model.sizeBytes))
@@ -64,7 +65,7 @@ class DownloadService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, DownloadsActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("Réserve télécharge")
+            .setContentTitle(L("Réserve télécharge", "Réserve is downloading"))
             .setContentText(text)
             .setOngoing(true)
             .setContentIntent(open)

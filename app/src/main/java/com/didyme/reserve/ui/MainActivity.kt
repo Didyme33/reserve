@@ -1,5 +1,6 @@
 package com.didyme.reserve.ui
 
+import com.didyme.reserve.L
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -32,8 +33,8 @@ class MainActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val more = iconButton(R.drawable.ic_more, "Plus") { showMenu(it) }
-        val dl = iconButton(R.drawable.ic_download, "Téléchargements") { startActivity(Intent(this, DownloadsActivity::class.java)) }
+        val more = iconButton(R.drawable.ic_more, L("Plus", "More")) { showMenu(it) }
+        val dl = iconButton(R.drawable.ic_download, L("Téléchargements", "Downloads")) { startActivity(Intent(this, DownloadsActivity::class.java)) }
         summary = vertical()
         chips = horizontal().apply { setPadding(dp(14), dp(2), dp(14), dp(6)) }
         list = vertical()
@@ -41,13 +42,13 @@ class MainActivity : Screen() {
             isHorizontalScrollBarEnabled = false
             addView(chips)
         }, list)
-        val footer = horizontal(icon(R.drawable.ic_shield, p.acc, 16), text("Réseau : huggingface.co seulement · chaque fichier vérifié", 12f, p.muted).apply {
+        val footer = horizontal(icon(R.drawable.ic_shield, p.acc, 16), text(L("Réseau : huggingface.co seulement · chaque fichier vérifié", "Network: huggingface.co only · every file verified"), 12f, p.muted).apply {
             setPadding(dp(8), 0, 0, 0)
         }).apply {
             setPadding(dp(18), dp(10), dp(18), dp(10))
             setBackgroundColor(p.bg)
         }
-        setScreen(vertical(appBar("Réserve", "Modèles pour vos apps", false, dl, more), scroll(content), View(this).apply {
+        setScreen(vertical(appBar("Réserve", L("Modèles pour vos apps", "Models for your apps"), false, dl, more), scroll(content), View(this).apply {
             setBackgroundColor(p.line); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1)
         }, footer))
         if (Reserve.store(this).let { s -> Reserve.catalog(this).none { s.isInstalled(it.id) } }) tab = Tab.CATALOG
@@ -75,9 +76,9 @@ class MainActivity : Screen() {
 
     private fun showMenu(anchor: View) {
         PopupMenu(this, anchor).apply {
-            menu.add(0, 1, 0, "Télécharger seulement en Wi-Fi").apply { isCheckable = true; isChecked = Reserve.prefs(this@MainActivity).wifiOnly }
-            menu.add(0, 2, 1, "Téléchargements")
-            menu.add(0, 3, 2, "Importer un modèle…")
+            menu.add(0, 1, 0, L("Télécharger seulement en Wi-Fi", "Download on Wi-Fi only")).apply { isCheckable = true; isChecked = Reserve.prefs(this@MainActivity).wifiOnly }
+            menu.add(0, 2, 1, L("Téléchargements", "Downloads"))
+            menu.add(0, 3, 2, L("Importer un modèle…", "Import a model…"))
             setOnMenuItemClickListener {
                 when (it.itemId) {
                     3 -> Imports.pick(this@MainActivity)
@@ -126,18 +127,18 @@ class MainActivity : Screen() {
             }
             val head = horizontal(
                 text(Format.size(total), 28f, p.ink, true),
-                text("sur le téléphone", 13f, p.muted).apply { setPadding(dp(6), dp(6), 0, 0) },
+                text(L("sur le téléphone", "on the phone"), 13f, p.muted).apply { setPadding(dp(6), dp(6), 0, 0) },
                 space(weight = 1f),
-                text(when (apps.size) { 0 -> "aucune app encore"; 1 -> apps[0]; else -> "${apps.size} apps" }, 12.5f, p.acc).apply { maxLines = 1 },
+                text(when (apps.size) { 0 -> L("aucune app encore", "no app yet"); 1 -> apps[0]; else -> "${apps.size} apps" }, 12.5f, p.acc).apply { maxLines = 1 },
             ).apply { gravity = Gravity.BOTTOM }
             val c = card(head, stack, android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(legend) })
-            if (saved > 0) c.addView(text("${Format.size(saved)} évités : chaque modèle n'existe qu'une fois", 12.5f, p.acc).apply { setPadding(0, dp(6), 0, 0) })
+            if (saved > 0) c.addView(text(L("${Format.size(saved)} évités : chaque modèle n'existe qu'une fois", "${Format.size(saved)} saved: each model exists only once"), 12.5f, p.acc).apply { setPadding(0, dp(6), 0, 0) })
             c.setPadding(dp(16), dp(14), dp(16), dp(14))
             summary.addView(c)
         } else {
             summary.addView(card(
-                text("Aucun modèle pour l'instant", 17f, p.ink, true),
-                text("Installez ici les modèles dont Verbatim et Touche ont besoin, ou laissez-les vous les demander. Chaque modèle n'existera qu'une fois sur le téléphone.", 13.5f, p.muted).apply { setPadding(0, dp(4), 0, 0) },
+                text(L("Aucun modèle pour l'instant", "No models yet"), 17f, p.ink, true),
+                text(L("Installez ici les modèles dont Verbatim et Touche ont besoin, ou laissez-les vous les demander. Chaque modèle n'existera qu'une fois sur le téléphone.", "Install here the models Verbatim, Touche and Glyphe need, or let them ask you. Each model will exist only once on the phone."), 13.5f, p.muted).apply { setPadding(0, dp(4), 0, 0) },
             ).apply { setPadding(dp(16), dp(14), dp(16), dp(14)) })
         }
 
@@ -145,9 +146,9 @@ class MainActivity : Screen() {
         val pending = transferPending
         if (pending.isNotEmpty() && !Reserve.transfer(this).running) {
             summary.addView(card(
-                text("Reprendre les modèles de Verbatim", 16f, p.ink, true),
-                text("${pending.size} modèles, ${Format.size(pending.sumOf { it.sizeBytes })}, sont encore rangés dans Verbatim. Les reprendre évite les doublons et rien n'est retéléchargé.", 13.5f, p.muted).apply { setPadding(0, dp(4), 0, dp(10)) },
-                button("Voir le transfert", Kind.PRIMARY) { startActivity(Intent(this, TransferActivity::class.java)) },
+                text(L("Reprendre les modèles de Verbatim", "Take over Verbatim's models"), 16f, p.ink, true),
+                text(L("${pending.size} modèles, ${Format.size(pending.sumOf { it.sizeBytes })}, sont encore rangés dans Verbatim. Les reprendre évite les doublons et rien n'est retéléchargé.", "${pending.size} models, ${Format.size(pending.sumOf { it.sizeBytes })}, are still stored in Verbatim. Taking them over avoids duplicates, and nothing is downloaded again."), 13.5f, p.muted).apply { setPadding(0, dp(4), 0, dp(10)) },
+                button(L("Voir le transfert", "See the transfer"), Kind.PRIMARY) { startActivity(Intent(this, TransferActivity::class.java)) },
             ).apply { setPadding(dp(16), dp(14), dp(16), dp(14)); background = rounded(p.soft, 18f) })
         }
 
@@ -159,8 +160,8 @@ class MainActivity : Screen() {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) }
             setOnClickListener { tab = t; refresh() }
         }
-        chips.addView(chip("Installés · ${installed.size}", Tab.INSTALLED))
-        chips.addView(chip("Catalogue · ${catalog.size}", Tab.CATALOG))
+        chips.addView(chip(L("Installés · ${installed.size}", "Installed · ${installed.size}"), Tab.INSTALLED))
+        chips.addView(chip(L("Catalogue · ${catalog.size}", "Catalog · ${catalog.size}"), Tab.CATALOG))
         chips.addView(chip("Verbatim", Tab.VERBATIM))
         chips.addView(chip("Touche", Tab.TOUCHE))
 
@@ -175,8 +176,8 @@ class MainActivity : Screen() {
         list.removeAllViews()
         if (shown.isEmpty()) {
             list.addView(text(when (tab) {
-                Tab.INSTALLED -> "Rien d'installé. L'onglet Catalogue liste tout ce qui peut l'être."
-                Tab.VERBATIM, Tab.TOUCHE -> "Cette app n'a encore emprunté aucun modèle à Réserve."
+                Tab.INSTALLED -> L("Rien d'installé. L'onglet Catalogue liste tout ce qui peut l'être.", "Nothing installed. The Catalog tab lists everything that can be.")
+                Tab.VERBATIM, Tab.TOUCHE -> L("Cette app n'a encore emprunté aucun modèle à Réserve.", "This app has not borrowed any model from Réserve yet.")
                 else -> ""
             }, 14f, p.muted).apply { setPadding(dp(20), dp(16), dp(20), dp(16)) })
         }
@@ -199,7 +200,7 @@ class MainActivity : Screen() {
         val op = Reserve.archives(this).op?.takeIf { it.model.id == m.id && it.running }
         val trailing: View = when {
             op != null -> text("${if (op.kind == com.didyme.reserve.store.Archives.Kind.EXPORT) "Export" else "Import"} ${op.done * 100 / m.sizeBytes.coerceAtLeast(1)} %", 12.5f, p.muted)
-            installed -> text(if (m.replacement != null) "Installé · remplacé" else "Installé", 12.5f, if (m.replacement != null) p.warn else p.acc)
+            installed -> text(if (m.replacement != null) L("Installé · remplacé", "Installed · replaced") else L("Installé", "Installed"), 12.5f, if (m.replacement != null) p.warn else p.acc)
             job != null -> vertical(
                 text(phaseLabel(job), 12f, if (job.phase == Phase.FAILED) p.risk else p.muted).apply { gravity = Gravity.END },
                 Bar(this, p.line, p.acc).apply {
@@ -207,7 +208,7 @@ class MainActivity : Screen() {
                     layoutParams = LinearLayout.LayoutParams(dp(56), dp(4)).apply { topMargin = dp(5); gravity = Gravity.END }
                 },
             ).apply { gravity = Gravity.END }
-            else -> smallButton("Installer") { Install.ask(this, listOf(m)) }
+            else -> smallButton(L("Installer", "Install")) { Install.ask(this, listOf(m)) }
         }
         return horizontal(rowIcon(groupIcon(m.group)), mid.apply {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(10) }
@@ -222,10 +223,10 @@ class MainActivity : Screen() {
 /** Texte court de l'état d'un téléchargement. */
 fun phaseLabel(j: com.didyme.reserve.store.Job): String = when (j.phase) {
     Phase.RUNNING -> "${(j.done * 100 / j.model.sizeBytes.coerceAtLeast(1))} %"
-    Phase.VERIFYING -> "Vérification"
-    Phase.WAITING -> "En attente"
-    Phase.WAITING_WIFI -> "Attend le Wi-Fi"
-    Phase.WAITING_NETWORK -> "Attend le réseau"
-    Phase.FAILED -> "Échec"
-    Phase.DONE -> "Installé"
+    Phase.VERIFYING -> L("Vérification", "Verifying")
+    Phase.WAITING -> L("En attente", "Waiting")
+    Phase.WAITING_WIFI -> L("Attend le Wi-Fi", "Waiting for Wi-Fi")
+    Phase.WAITING_NETWORK -> L("Attend le réseau", "Waiting for the network")
+    Phase.FAILED -> L("Échec", "Failed")
+    Phase.DONE -> L("Installé", "Installed")
 }

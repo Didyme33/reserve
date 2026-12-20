@@ -1,5 +1,6 @@
 package com.didyme.reserve.store
 
+import com.didyme.reserve.L
 import com.didyme.reserve.catalog.ModelFile
 import com.didyme.reserve.catalog.ModelSpec
 import com.didyme.reserve.catalog.Replacement
@@ -115,10 +116,10 @@ class Store(val root: File) {
     fun accept(model: ModelSpec, f: ModelFile, part: File, got: String) {
         if (got != f.sha256) {
             part.delete()
-            throw IOException("${f.path} : empreinte incorrecte, fichier effacé")
+            throw IOException(L("${f.path} : empreinte incorrecte, fichier effacé", "${f.path}: wrong checksum, file deleted"))
         }
         val dst = File(dir(model.id), f.path)
-        if (!part.renameTo(dst)) throw IOException("Impossible de renommer ${part.name}")
+        if (!part.renameTo(dst)) throw IOException(L("Impossible de renommer ${part.name}", "Can't rename ${part.name}"))
         recordVerified(model.id, f.path, got)
     }
 
@@ -191,7 +192,7 @@ class Store(val root: File) {
         try {
             val code = conn.responseCode
             if (code == HttpURLConnection.HTTP_OK && offset > 0) { part.delete(); offset = 0 } // reprise refusée
-            else if (code != HttpURLConnection.HTTP_PARTIAL && code != HttpURLConnection.HTTP_OK) throw IOException("Hugging Face a répondu $code")
+            else if (code != HttpURLConnection.HTTP_PARTIAL && code != HttpURLConnection.HTTP_OK) throw IOException(L("Hugging Face a répondu $code", "Hugging Face answered $code"))
             conn.inputStream.use { input ->
                 FileOutputStream(part, offset > 0).use { out ->
                     val buf = ByteArray(1 shl 16)

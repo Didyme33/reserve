@@ -21,7 +21,9 @@ Réserve is **the only one** in the family with network access, and only to Hugg
 other apps can therefore drop their network permission: the text and audio they handle cannot
 leave the phone, not even by mistake.
 
-The interface is in French.
+The interface is in English or French: French on a phone set to French, English otherwise. On
+Android 13 and later, it can also be chosen for this app alone (Settings › System › Languages ›
+App languages).
 
 ### Install and get updates
 
@@ -102,6 +104,10 @@ Empreinte SHA-256 du certificat de signature, affichée par Obtainium sur la fic
 Les versions antérieures au 20/12/2026 étaient signées avec une autre clé : désinstaller une telle version avant d'installer la nouvelle.
 
 ## Ce que fait l'app
+
+**Français ou anglais (v0.3.0)** : l'interface est en français sur un téléphone en français, en
+anglais sinon. Depuis Android 13, on peut aussi choisir la langue de Réserve seule (Paramètres ›
+Système › Langues › Langues des applis).
 
 - **Catalogue** : 95 modèles (celui de Verbatim : transcription, traduction, voix, modèles de
   langage), rangés par usage. Chaque fichier a son URL, épinglée sur une révision

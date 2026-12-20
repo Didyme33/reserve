@@ -9,11 +9,20 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.After
+import org.junit.Before
 import java.io.File
+import java.util.Locale
 import java.net.URL
 import java.nio.file.Files
 
 class ReserveTest {
+    private val hostLocale = Locale.getDefault()
+
+    // Les textes suivent la langue du téléphone : les tests la fixent (français), quelle que soit la machine.
+    @Before fun french() = Locale.setDefault(Locale.FRANCE)
+
+    @After fun restore() = Locale.setDefault(hostLocale)
     private val catalog = Catalog.parse(File("src/main/assets/catalog.json").readText())
 
     @Test fun catalogIsSound() {
@@ -89,5 +98,17 @@ class ReserveTest {
         assertEquals("28 s", Format.eta(28))
         assertEquals("4 min", Format.eta(230))
         assertEquals("1 h 10", Format.eta(4200))
+    }
+
+    @Test fun englishTexts() {
+        Locale.setDefault(Locale.US)
+        assertEquals("2.59 GB", Format.size(2588147712))
+        assertEquals("3 GB", Format.size(3_000_000_000))
+        assertEquals("670 MB", Format.size(670_000_000))
+        assertEquals("1.5 MB", Format.size(1_500_000))
+        val models = Catalog.parse(File("src/main/assets/catalog.json").readText())
+        assertEquals("French → English", models.first { it.id == "bergamot-fr-en" }.title)
+        assertEquals("French voice · Siwis", models.first { it.id == "piper-fr" }.title)
+        assertEquals("Translation", Group.TRANSLATION.label)
     }
 }

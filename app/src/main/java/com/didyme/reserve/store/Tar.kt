@@ -1,5 +1,6 @@
 package com.didyme.reserve.store
 
+import com.didyme.reserve.L
 import java.io.EOFException
 import java.io.IOException
 import java.io.InputStream
@@ -18,7 +19,7 @@ class TarWriter(private val out: OutputStream) {
         out.write(header(name, size, mtime))
         val counted = Counting(out)
         body(counted)
-        if (counted.n != size) throw IOException("$name : ${counted.n} octets écrits au lieu de $size")
+        if (counted.n != size) throw IOException(L("$name : ${counted.n} octets écrits au lieu de $size", "$name: ${counted.n} bytes written instead of $size"))
         val pad = ((512 - size % 512) % 512).toInt()
         if (pad > 0) out.write(block, 0, pad)
     }
@@ -41,7 +42,7 @@ class TarWriter(private val out: OutputStream) {
             val (prefix, short) = if (bytes.size <= 100) ByteArray(0) to bytes else {
                 // Coupe au « / » le plus à droite qui laisse au plus 155 octets avant et 100 après.
                 val cut = (bytes.indices).lastOrNull { i -> bytes[i] == '/'.code.toByte() && i <= 155 && bytes.size - i - 1 <= 100 }
-                    ?: throw IOException("Nom trop long pour une archive : $name")
+                    ?: throw IOException(L("Nom trop long pour une archive : $name", "Name too long for an archive: $name"))
                 bytes.copyOfRange(0, cut) to bytes.copyOfRange(cut + 1, bytes.size)
             }
             short.copyInto(h, 0)
@@ -60,7 +61,7 @@ class TarWriter(private val out: OutputStream) {
 
         private fun octal(h: ByteArray, at: Int, len: Int, v: Long) {
             val s = java.lang.Long.toOctalString(v).padStart(len - 1, '0')
-            if (s.length > len - 1) throw IOException("Taille trop grande pour une archive")
+            if (s.length > len - 1) throw IOException(L("Taille trop grande pour une archive", "Size too large for an archive"))
             s.toByteArray().copyInto(h, at)
             h[at + len - 1] = 0
         }
@@ -79,13 +80,13 @@ class TarReader(private val input: InputStream) {
     val body: InputStream = object : InputStream() {
         override fun read(): Int {
             if (remaining <= 0) return -1
-            val b = input.read(); if (b < 0) throw EOFException("Archive tronquée")
+            val b = input.read(); if (b < 0) throw EOFException(L("Archive tronquée", "Truncated archive"))
             remaining--; return b
         }
         override fun read(b: ByteArray, off: Int, len: Int): Int {
             if (remaining <= 0) return -1
             val n = input.read(b, off, minOf(len.toLong(), remaining).toInt())
-            if (n < 0) throw EOFException("Archive tronquée")
+            if (n < 0) throw EOFException(L("Archive tronquée", "Truncated archive"))
             remaining -= n; return n
         }
     }
@@ -99,7 +100,7 @@ class TarReader(private val input: InputStream) {
             if (!readBlock()) return null
             if (h.all { it.toInt() == 0 }) return null
             val sum = (0 until 512).sumOf { if (it in 148 until 156) 32 else h[it].toInt() and 0xFF }
-            if (sum.toLong() != number(148, 8)) throw IOException("Ce fichier n'est pas une archive tar valable")
+            if (sum.toLong() != number(148, 8)) throw IOException(L("Ce fichier n'est pas une archive tar valable", "This file is not a valid tar archive"))
             val size = number(124, 12)
             val type = h[156].toInt().toChar()
             var name = longName ?: (string(345, 155).let { if (it.isEmpty()) "" else "$it/" } + string(0, 100))
@@ -117,10 +118,10 @@ class TarReader(private val input: InputStream) {
     }
 
     private fun readAll(size: Long): ByteArray {
-        if (size > 1 shl 20) throw IOException("En-tête d'archive trop long")
+        if (size > 1 shl 20) throw IOException(L("En-tête d'archive trop long", "Archive header too long"))
         val b = ByteArray(size.toInt())
         var off = 0
-        while (off < b.size) { val n = input.read(b, off, b.size - off); if (n < 0) throw EOFException("Archive tronquée"); off += n }
+        while (off < b.size) { val n = input.read(b, off, b.size - off); if (n < 0) throw EOFException(L("Archive tronquée", "Truncated archive")); off += n }
         skip((512 - size % 512) % 512)
         return b
     }
@@ -133,7 +134,7 @@ class TarReader(private val input: InputStream) {
         var off = 0
         while (off < 512) {
             val n = input.read(h, off, 512 - off)
-            if (n < 0) { if (off == 0) return false; throw EOFException("Archive tronquée") }
+            if (n < 0) { if (off == 0) return false; throw EOFException(L("Archive tronquée", "Truncated archive")) }
             off += n
         }
         return true
@@ -144,7 +145,7 @@ class TarReader(private val input: InputStream) {
         val buf = ByteArray(8192)
         while (left > 0) {
             val r = input.read(buf, 0, minOf(left, buf.size.toLong()).toInt())
-            if (r < 0) throw EOFException("Archive tronquée")
+            if (r < 0) throw EOFException(L("Archive tronquée", "Truncated archive"))
             left -= r
         }
     }

@@ -1,5 +1,6 @@
 package com.didyme.reserve.ui
 
+import com.didyme.reserve.L
 import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
@@ -139,7 +140,7 @@ abstract class Screen : Activity() {
         if (subtitle != null) titles.addView(text(subtitle, 13f, p.muted).apply { tag = "subtitle" })
         val bar = horizontal()
         bar.setPadding(dp(if (back) 4 else 18), dp(8), dp(6), dp(8))
-        if (back) bar.addView(iconButton(R.drawable.ic_back, "Retour") { finish() })
+        if (back) bar.addView(iconButton(R.drawable.ic_back, L("Retour", "Back")) { finish() })
         bar.addView(titles, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(if (back) 2 else 0) })
         actions.forEach { bar.addView(it) }
         return bar

@@ -1,5 +1,6 @@
 package com.didyme.reserve.store
 
+import com.didyme.reserve.L
 import com.didyme.reserve.catalog.ModelFile
 import com.didyme.reserve.catalog.ModelSpec
 import com.didyme.reserve.catalog.ReplacedFile
@@ -62,7 +63,7 @@ object Updates {
         if (same) return@mapNotNull null
         val commit = cur.commit ?: "main"
         val url = "https://huggingface.co/${repo()}/resolve/$commit/" + encodePath(path)
-        FileChange(f, cur.lfs ?: SMALL_FILE.takeIf { cur.size <= SMALL } ?: throw IOException("$path : nouvelle version trop grande pour être vérifiée"),
+        FileChange(f, cur.lfs ?: SMALL_FILE.takeIf { cur.size <= SMALL } ?: throw IOException(L("$path : nouvelle version trop grande pour être vérifiée", "$path: new version too large to be verified")),
             cur.size, url, cur.commit, cur.date, cur.title)
     }
 
@@ -108,14 +109,14 @@ object Updates {
     private fun hashSmall(url: String): String {
         val c = Net.get(url, timeout = 30_000)
         try {
-            if (c.responseCode != 200) throw IOException("Hugging Face a répondu ${c.responseCode}")
+            if (c.responseCode != 200) throw IOException(L("Hugging Face a répondu ${c.responseCode}", "Hugging Face answered ${c.responseCode}"))
             val md = MessageDigest.getInstance("SHA-256")
             var total = 0L
             c.inputStream.use { input ->
                 val buf = ByteArray(1 shl 16)
                 while (true) {
                     val n = input.read(buf); if (n < 0) break
-                    total += n; if (total > SMALL) throw IOException("Fichier trop grand")
+                    total += n; if (total > SMALL) throw IOException(L("Fichier trop grand", "File too large"))
                     md.update(buf, 0, n)
                 }
             }

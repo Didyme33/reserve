@@ -1,5 +1,6 @@
 package com.didyme.reserve.ui
 
+import com.didyme.reserve.L
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
@@ -51,19 +52,19 @@ object Imports {
             val r = runCatching { Reserve.archives(a).inspect(uri) }
             main.post {
                 if (a.isFinishing) return@post
-                val m = r.getOrElse { return@post info(a, "Archive illisible", "$name : ${it.message ?: it.javaClass.simpleName}") }
+                val m = r.getOrElse { return@post info(a, L("Archive illisible", "Unreadable archive"), "$name : ${it.message ?: it.javaClass.simpleName}") }
                 val store = Reserve.store(a)
                 val current = Reserve.model(a, m.id)
                 when (val plan = Archive.plan(m, Reserve.baseModel(a, m.id), current, current != null && store.isCurrent(current))) {
-                    is Archive.Plan.Unknown -> info(a, "Modèle inconnu", "« ${m.title.ifEmpty { m.id }} » n'est pas au catalogue de cette version de Réserve.")
-                    is Archive.Plan.Mismatch -> info(a, "Archive incompatible", plan.why)
-                    Archive.Plan.AlreadyThere -> info(a, "Déjà installé", "${current!!.title} est déjà installé, dans la version de cette archive.")
+                    is Archive.Plan.Unknown -> info(a, L("Modèle inconnu", "Unknown model"), L("« ${m.title.ifEmpty { m.id }} » n'est pas au catalogue de cette version de Réserve.", "“${m.title.ifEmpty { m.id }}” is not in this version of Réserve's catalog."))
+                    is Archive.Plan.Mismatch -> info(a, L("Archive incompatible", "Incompatible archive"), plan.why)
+                    Archive.Plan.AlreadyThere -> info(a, L("Déjà installé", "Already installed"), L("${current!!.title} est déjà installé, dans la version de cette archive.", "${current!!.title} is already installed, in this archive's version."))
                     is Archive.Plan.Same -> start(a, plan.target, uri, name, open)
                     is Archive.Plan.Other -> AlertDialog.Builder(a)
-                        .setTitle(if (plan.verified) "Revenir à la version vérifiée ?" else "Autre version de ${current!!.title}")
+                        .setTitle(if (plan.verified) L("Revenir à la version vérifiée ?", "Go back to the verified version?") else L("Autre version de ${current!!.title}", "Another version of ${current!!.title}"))
                         .setMessage(describe(m, plan, current!!))
-                        .setNegativeButton("Annuler", null)
-                        .setPositiveButton("Importer") { _, _ ->
+                        .setNegativeButton(L("Annuler", "Cancel"), null)
+                        .setPositiveButton(L("Importer", "Import")) { _, _ ->
                             val base = Reserve.baseModel(a, m.id)!!
                             Reserve.setReplacement(a, m.id, Archive.replacement(m, base, System.currentTimeMillis()))
                             start(a, Reserve.model(a, m.id)!!, uri, name, open)
@@ -79,25 +80,26 @@ object Imports {
             Reserve.archives(a).import(model, uri, name)
             open(model.id)
         } catch (e: IllegalStateException) {
-            info(a, "Import impossible", "${e.message}. Annulez-le d'abord, ou attendez la fin.")
+            info(a, L("Import impossible", "Import failed"), L("${e.message}. Annulez-le d'abord, ou attendez la fin.", "${e.message}. Cancel it first, or wait for it to finish."))
         }
     }
 
     private fun describe(m: Archive.Manifest, plan: Archive.Plan.Other, current: ModelSpec): CharSequence {
         val t = SpannableStringBuilder()
-        t.append(if (plan.verified) "Cette archive contient la version vérifiée du catalogue, alors que vous utilisez une autre version."
-            else "Cette archive ne contient pas la version ${if (current.replacement == null) "vérifiée du catalogue" else "que vous utilisez"}.")
+        t.append(if (plan.verified) L("Cette archive contient la version vérifiée du catalogue, alors que vous utilisez une autre version.", "This archive contains the catalog's verified version, while you are using another version.")
+            else (if (current.replacement == null) L("Cette archive ne contient pas la version vérifiée du catalogue.", "This archive does not contain the catalog's verified version.")
+                else L("Cette archive ne contient pas la version que vous utilisez.", "This archive does not contain the version you are using.")))
         for ((item, mine) in plan.changed.take(4)) {
             t.append("\n\n${item.path}")
-            line(t, if (current.replacement == null) "Catalogue" else "En usage", mine.size, mine.sha256)
+            line(t, if (current.replacement == null) L("Catalogue", "Catalog") else L("En usage", "In use"), mine.size, mine.sha256)
             line(t, "Archive", item.size, item.sha256)
-            item.date?.let { d -> t.append("\nPubliée sur Hugging Face le ${Versions.isoDate(d)}") }
+            item.date?.let { d -> t.append(L("\nPubliée sur Hugging Face le ${Versions.isoDate(d)}", "\nPublished on Hugging Face on ${Versions.isoDate(d)}")) }
         }
-        if (plan.changed.size > 4) t.append("\n\n… et ${plan.changed.size - 4} autres fichiers.")
+        if (plan.changed.size > 4) t.append(L("\n\n… et ${plan.changed.size - 4} autres fichiers.", "\n\n… and ${plan.changed.size - 4} more files."))
         t.append("\n\n")
-        t.append(if (plan.verified) "Chaque fichier sera vérifié contre l'empreinte du catalogue."
-            else "Réserve vérifiera que les fichiers correspondent au manifeste de l'archive, mais personne n'a vérifié cette version : les apps pourraient ne pas savoir la lire. Vous pourrez revenir à la version vérifiée depuis la fiche du modèle.")
-        if (m.exported > 0) t.append("\n\nArchive faite le ${Format.date(m.exported)}" + if (m.app.isNotEmpty()) " par Réserve ${m.app}." else ".")
+        t.append(if (plan.verified) L("Chaque fichier sera vérifié contre l'empreinte du catalogue.", "Each file will be checked against the catalog's checksum.")
+            else L("Réserve vérifiera que les fichiers correspondent au manifeste de l'archive, mais personne n'a vérifié cette version : les apps pourraient ne pas savoir la lire. Vous pourrez revenir à la version vérifiée depuis la fiche du modèle.", "Réserve will check that the files match the archive's manifest, but nobody has verified this version: the apps might not be able to read it. You can go back to the verified version from the model's page."))
+        if (m.exported > 0) t.append(L("\n\nArchive faite le ", "\n\nArchive made on ") + Format.date(m.exported) + if (m.app.isNotEmpty()) L(" par Réserve ${m.app}.", " by Réserve ${m.app}.") else ".")
         return t
     }
 

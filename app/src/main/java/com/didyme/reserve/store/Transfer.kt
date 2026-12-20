@@ -1,5 +1,6 @@
 package com.didyme.reserve.store
 
+import com.didyme.reserve.L
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -68,7 +69,7 @@ class Transfer(private val ctx: Context) {
     fun pause() { stop = true }
 
     private fun run() {
-        val auth = source() ?: return set(state.copy(step = Step.FAILED, error = "Verbatim n'est plus là."))
+        val auth = source() ?: return set(state.copy(step = Step.FAILED, error = L("Verbatim n'est plus là.", "Verbatim is no longer installed.")))
         val app = auth.removeSuffix(".models")
         // 1. Verbatim sait-il lire un modèle prêté ? Sinon, on ne touche à rien.
         val check = try {
@@ -76,7 +77,7 @@ class Transfer(private val ctx: Context) {
         } catch (e: Exception) { null }
         if (check?.getBoolean("ok") != true) {
             return set(state.copy(step = Step.FAILED, check = check?.getString("detail"),
-                error = "Verbatim ne sait pas encore emprunter les modèles de Réserve (mettez-le à jour). Rien n'a été déplacé."))
+                error = L("Verbatim ne sait pas encore emprunter les modèles de Réserve (mettez-le à jour). Rien n'a été déplacé.", "Verbatim cannot borrow Réserve's models yet (update it). Nothing was moved.")))
         }
         set(state.copy(step = Step.COPY, check = check.getString("detail")))
 
@@ -88,13 +89,13 @@ class Transfer(private val ctx: Context) {
             try {
                 if (!store.isInstalled(m.id)) {
                     val free = StatFs(store.root.path).availableBytes
-                    if (free < m.sizeBytes + MARGIN) throw IOException("Place insuffisante : il faut ${m.sizeBytes / 1_000_000} Mo libres")
+                    if (free < m.sizeBytes + MARGIN) throw IOException(L("Place insuffisante : il faut ${m.sizeBytes / 1_000_000} Mo libres", "Not enough space: ${m.sizeBytes / 1_000_000} MB free needed"))
                     copy(auth, m)
                 }
                 store.recordUse(m.id, app, purpose(m), System.currentTimeMillis())
                 Reserve.notifyModelsChanged(ctx)
                 val r = ctx.contentResolver.call(Uri.parse("content://$auth"), "release", m.id, null)
-                r?.getString("error")?.let { throw IOException("Verbatim n'a pas effacé sa copie : $it") }
+                r?.getString("error")?.let { throw IOException(L("Verbatim n'a pas effacé sa copie : $it", "Verbatim did not delete its copy: $it")) }
                 setItem(m.id) { it.copy(done = m.sizeBytes, finished = true) }
             } catch (e: Exception) {
                 if (stop) return set(state.copy(step = Step.IDLE))
@@ -103,7 +104,7 @@ class Transfer(private val ctx: Context) {
         }
         val failed = state.items.count { it.error != null }
         set(state.copy(step = if (failed == 0) Step.DONE else Step.FAILED,
-            error = if (failed == 0) null else "$failed modèle(s) non transféré(s) ; ils restent chez Verbatim et marchent toujours."))
+            error = if (failed == 0) null else L("$failed modèle(s) non transféré(s) ; ils restent chez Verbatim et marchent toujours.", "$failed model(s) not transferred; they stay in Verbatim and still work.")))
     }
 
     private fun copy(auth: String, m: ModelSpec) {
@@ -115,7 +116,7 @@ class Transfer(private val ctx: Context) {
             if (dst.exists() && dst.length() == f.size && Store.sha256(dst) == f.sha256) { before += f.size; continue }
             val part = File(dir, f.path + Store.PART).apply { delete() }
             val uri = Uri.parse("content://$auth/files/${m.id}/" + Uri.encode(f.path, "/"))
-            val pfd = ctx.contentResolver.openFileDescriptor(uri, "r") ?: throw IOException("Fichier illisible : ${f.path}")
+            val pfd = ctx.contentResolver.openFileDescriptor(uri, "r") ?: throw IOException(L("Fichier illisible : ${f.path}", "Unreadable file: ${f.path}"))
             FileInputStream(pfd.fileDescriptor).use { input ->
                 part.outputStream().use { out ->
                     val buf = ByteArray(1 shl 20)
@@ -130,8 +131,8 @@ class Transfer(private val ctx: Context) {
                 }
             }
             pfd.close()
-            if (Store.sha256(part) != f.sha256) { part.delete(); throw IOException("${f.path} : empreinte différente du catalogue") }
-            if (!part.renameTo(dst)) throw IOException("Impossible de renommer ${part.name}")
+            if (Store.sha256(part) != f.sha256) { part.delete(); throw IOException(L("${f.path} : empreinte différente du catalogue", "${f.path}: checksum differs from the catalog")) }
+            if (!part.renameTo(dst)) throw IOException(L("Impossible de renommer ${part.name}", "Can't rename ${part.name}"))
             before += f.size
             setItem(m.id) { it.copy(done = before) }
         }

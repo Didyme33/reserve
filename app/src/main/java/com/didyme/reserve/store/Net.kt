@@ -1,5 +1,6 @@
 package com.didyme.reserve.store
 
+import com.didyme.reserve.L
 import com.didyme.reserve.catalog.Catalog
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -23,14 +24,14 @@ object Net {
             if (offset > 0) c.setRequestProperty("Range", "bytes=$offset-")
             when (c.responseCode) {
                 301, 302, 303, 307, 308 -> {
-                    val loc = c.getHeaderField("Location") ?: throw IOException("Redirection sans destination")
+                    val loc = c.getHeaderField("Location") ?: throw IOException(L("Redirection sans destination", "Redirect without a destination"))
                     c.disconnect()
                     url = URL(url, loc)
                 }
                 else -> return c
             }
         }
-        throw IOException("Trop de redirections")
+        throw IOException(L("Trop de redirections", "Too many redirects"))
     }
 
     /** POST d'un formulaire (paramètres répétables), réponse en texte. Sans redirection. */
@@ -48,7 +49,7 @@ object Net {
             c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
             val body = form.joinToString("&") { (k, v) -> URLEncoder.encode(k, "UTF-8") + "=" + URLEncoder.encode(v, "UTF-8") }
             c.outputStream.use { it.write(body.toByteArray()) }
-            if (c.responseCode != 200) throw IOException("Hugging Face a répondu ${c.responseCode}")
+            if (c.responseCode != 200) throw IOException(L("Hugging Face a répondu ${c.responseCode}", "Hugging Face answered ${c.responseCode}"))
             return c.inputStream.bufferedReader().use { it.readText() }
         } finally {
             c.disconnect()
@@ -56,6 +57,6 @@ object Net {
     }
 
     private fun check(url: URL) {
-        if (url.protocol != "https" || !Catalog.isAllowedHost(url.host)) throw IOException("Hôte refusé : ${url.host}")
+        if (url.protocol != "https" || !Catalog.isAllowedHost(url.host)) throw IOException(L("Hôte refusé : ${url.host}", "Host refused: ${url.host}"))
     }
 }

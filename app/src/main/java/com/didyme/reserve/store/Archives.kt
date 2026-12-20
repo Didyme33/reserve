@@ -1,5 +1,6 @@
 package com.didyme.reserve.store
 
+import com.didyme.reserve.L
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -43,7 +44,7 @@ class Archives(private val ctx: Context) {
 
     fun export(model: ModelSpec, uri: Uri, file: String) = run(Op(Kind.EXPORT, model, file), uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) { progress ->
         try {
-            val out = ctx.contentResolver.openOutputStream(uri, "w") ?: throw IOException("Impossible d'écrire ce fichier")
+            val out = ctx.contentResolver.openOutputStream(uri, "w") ?: throw IOException(L("Impossible d'écrire ce fichier", "Can't write this file"))
             out.buffered(1 shl 20).use { Archive.export(Reserve.store(ctx), model, it, appVersion(), System.currentTimeMillis(), progress) }
         } catch (e: Exception) {
             // Un fichier à moitié écrit ne doit pas passer pour une archive.
@@ -57,15 +58,15 @@ class Archives(private val ctx: Context) {
         val store = Reserve.store(ctx)
         val need = model.files.filterNot { store.isDone(model, it) }.sumOf { it.size }
         val free = StatFs(store.root.path).availableBytes
-        if (free < need + MARGIN) throw IOException("Place insuffisante : il faut ${com.didyme.reserve.ui.Format.size(need + MARGIN)} libres")
-        val input = ctx.contentResolver.openInputStream(uri) ?: throw IOException("Impossible de lire ce fichier")
+        if (free < need + MARGIN) throw IOException(L("Place insuffisante : il faut ${com.didyme.reserve.ui.Format.size(need + MARGIN)} libres", "Not enough space: ${com.didyme.reserve.ui.Format.size(need + MARGIN)} free needed"))
+        val input = ctx.contentResolver.openInputStream(uri) ?: throw IOException(L("Impossible de lire ce fichier", "Can't read this file"))
         input.buffered(1 shl 20).use { Archive.import(store, model, it, progress) }
         Reserve.notifyModelsChanged(ctx)
     }
 
     /** Lit le manifeste d'une archive (hors fil principal). */
     fun inspect(uri: Uri): Archive.Manifest {
-        val input = ctx.contentResolver.openInputStream(uri) ?: throw IOException("Impossible de lire ce fichier")
+        val input = ctx.contentResolver.openInputStream(uri) ?: throw IOException(L("Impossible de lire ce fichier", "Can't read this file"))
         return input.buffered(1 shl 16).use { Archive.readManifest(it) }
     }
 
@@ -75,8 +76,8 @@ class Archives(private val ctx: Context) {
      */
     private fun run(start: Op, uri: Uri, access: Int, work: (Copying) -> Unit) {
         synchronized(this) {
-            if (busy) throw IllegalStateException("Une copie est déjà en cours")
-            if (Reserve.downloads(ctx).job(start.model.id) != null) throw IllegalStateException("${start.model.title} est en cours de téléchargement")
+            if (busy) throw IllegalStateException(L("Une copie est déjà en cours", "A copy is already in progress"))
+            if (Reserve.downloads(ctx).job(start.model.id) != null) throw IllegalStateException(L("${start.model.title} est en cours de téléchargement", "${start.model.title} is being downloaded"))
             stop = false
             set(start)
         }

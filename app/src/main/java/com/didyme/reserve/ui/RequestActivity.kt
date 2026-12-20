@@ -1,5 +1,6 @@
 package com.didyme.reserve.ui
 
+import com.didyme.reserve.L
 import android.os.Bundle
 import android.os.StatFs
 import android.view.Gravity
@@ -46,7 +47,7 @@ class RequestActivity : Screen() {
             background = rounded(p.line, 2f)
             layoutParams = LinearLayout.LayoutParams(dp(36), dp(4)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = dp(12) }
         })
-        val head = vertical(text("$app demande ${if (missing.size > 1) "des modèles" else "un modèle"}", 18f, p.ink, true))
+        val head = vertical(text(if (missing.size > 1) L("$app demande des modèles", "$app is asking for models") else L("$app demande un modèle", "$app is asking for a model"), 18f, p.ink, true))
         if (!purpose.isNullOrBlank()) head.addView(text(purpose, 13.5f, p.muted))
         sheet.addView(horizontal(badge(caller, 34).apply { (layoutParams as LinearLayout.LayoutParams).marginStart = 0 }, head.apply { setPadding(dp(12), 0, 0, 0) }))
 
@@ -58,17 +59,17 @@ class RequestActivity : Screen() {
         models.forEach { m ->
             val ok = store.isInstalled(m.id)
             items.addView(text(m.title, 15f, if (ok) p.muted else p.ink, !ok))
-            items.addView(text(listOf(Format.size(m.sizeBytes), m.subtitle).filter { it.isNotEmpty() }.joinToString(" · ") + if (ok) " · déjà installé" else "", 12.5f, p.muted).apply {
+            items.addView(text(listOf(Format.size(m.sizeBytes), m.subtitle).filter { it.isNotEmpty() }.joinToString(" · ") + if (ok) L(" · déjà installé", " · already installed") else "", 12.5f, p.muted).apply {
                 setPadding(0, 0, 0, dp(6))
             })
         }
         sheet.addView(items)
-        sheet.addView(switchRow("Seulement en Wi-Fi", null, wifiOnly) { wifiOnly = it }.apply { setPadding(0, dp(4), 0, dp(4)) })
+        sheet.addView(switchRow(L("Seulement en Wi-Fi", "Wi-Fi only"), null, wifiOnly) { wifiOnly = it }.apply { setPadding(0, dp(4), 0, dp(4)) })
         val free = StatFs(filesDir.path).availableBytes - size
-        sheet.addView(text("Place libre après : ${Format.size(free.coerceAtLeast(0))}", 13f, if (free < 0) p.risk else p.muted).apply { setPadding(0, dp(4), 0, dp(10)) })
+        sheet.addView(text(L("Place libre après : ${Format.size(free.coerceAtLeast(0))}", "Free space afterwards: ${Format.size(free.coerceAtLeast(0))}"), 13f, if (free < 0) p.risk else p.muted).apply { setPadding(0, dp(4), 0, dp(10)) })
         lateinit var root: FrameLayout
-        val later = button("Plus tard") { setResult(RESULT_CANCELED); finish() }
-        val go = button("Télécharger ${Format.size(size)}", Kind.PRIMARY) {
+        val later = button(L("Plus tard", "Later")) { setResult(RESULT_CANCELED); finish() }
+        val go = button(L("Télécharger ${Format.size(size)}", "Download ${Format.size(size)}"), Kind.PRIMARY) {
             root.visibility = View.INVISIBLE // la question d'une nouvelle version, s'il y en a une, passe devant
             Install.ask(this, missing, anyNetwork = !wifiOnly) { queued -> setResult(if (queued) RESULT_OK else RESULT_CANCELED); finish() }
         }.apply { isEnabled = free >= 0; alpha = if (free >= 0) 1f else .5f }

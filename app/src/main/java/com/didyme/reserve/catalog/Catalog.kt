@@ -1,5 +1,7 @@
 package com.didyme.reserve.catalog
 
+import com.didyme.reserve.L
+import com.didyme.reserve.Lang
 import org.json.JSONArray
 
 /** Un fichier d'un modèle : rôle (pour le moteur), chemin relatif, URL, taille et empreinte attendues. */
@@ -28,9 +30,9 @@ data class ModelSpec(
 
     /** Nom affiché : les paires de traduction et les voix sont dites en clair. */
     val title: String get() = when (kind) {
-        "mt" -> "${langName(languages[0])} → ${langName(languages[1]).lowercase()}"
-        "tts" -> "Voix ${langAdj(languages.first())} · ${name.substringBefore(" · ")}"
-        "asr" -> if (id.startsWith("kroko")) "Kroko · ${langName(languages[0]).lowercase()} en direct" else name
+        "mt" -> "${langName(languages[0])} → " + langName(languages[1]).let { if (Lang.french) it.lowercase() else it }
+        "tts" -> L("Voix ${langAdj(languages.first())}", "${langName(languages.first())} voice") + " · ${name.substringBefore(" · ")}"
+        "asr" -> if (id.startsWith("kroko")) L("Kroko · ${langName(languages[0]).lowercase()} en direct", "Kroko · live ${langName(languages[0])}") else name
         else -> name
     }
 
@@ -38,15 +40,17 @@ data class ModelSpec(
     val subtitle: String get() = when (kind) {
         "mt" -> "Bergamot"
         "tts" -> "Piper · ${name.substringAfter(" · ", "")}".trimEnd(' ', '·')
-        "llm" -> when (engine) { "litert" -> "LiteRT-LM · 11 langues"; else -> "llama.cpp · 11 langues" }
-        "asr" -> if (id.startsWith("kroko")) "dictée en direct" else if (languages.size == 1) langName(languages[0]) else "${languages.size} langues"
+        "llm" -> when (engine) { "litert" -> "LiteRT-LM"; else -> "llama.cpp" } + L(" · 11 langues", " · 11 languages")
+        "asr" -> if (id.startsWith("kroko")) L("dictée en direct", "live dictation") else if (languages.size == 1) langName(languages[0]) else L("${languages.size} langues", "${languages.size} languages")
         else -> ""
     }
 }
 
 /** Les rubriques de l'accueil, dans l'ordre. */
-enum class Group(val label: String) {
-    AI("IA"), SPEECH("Dictée et transcription"), TRANSLATION("Traduction"), VOICE("Voix");
+enum class Group(private val fr: String, private val en: String) {
+    AI("IA", "AI"), SPEECH("Dictée et transcription", "Dictation and transcription"), TRANSLATION("Traduction", "Translation"), VOICE("Voix", "Voices");
+
+    val label: String get() = L(fr, en)
 
     companion object {
         fun of(kind: String) = when (kind) {
@@ -91,6 +95,10 @@ object Catalog {
         host == "huggingface.co" || host.endsWith(".huggingface.co") || host.endsWith(".hf.co")
 }
 
+private val NAMES_EN = mapOf(
+    "fr" to "French", "en" to "English", "es" to "Spanish", "de" to "German", "it" to "Italian", "pt" to "Portuguese",
+    "nl" to "Dutch", "pl" to "Polish", "cs" to "Czech", "uk" to "Ukrainian", "ru" to "Russian",
+)
 private val NAMES = mapOf(
     "fr" to "Français", "en" to "Anglais", "es" to "Espagnol", "de" to "Allemand", "it" to "Italien", "pt" to "Portugais",
     "nl" to "Néerlandais", "pl" to "Polonais", "cs" to "Tchèque", "uk" to "Ukrainien", "ru" to "Russe",
@@ -100,5 +108,5 @@ private val ADJ = mapOf(
     "nl" to "néerlandaise", "pl" to "polonaise", "cs" to "tchèque", "uk" to "ukrainienne", "ru" to "russe",
 )
 
-fun langName(code: String) = NAMES[code] ?: code
+fun langName(code: String) = (if (Lang.french) NAMES else NAMES_EN)[code] ?: code
 fun langAdj(code: String) = ADJ[code] ?: code

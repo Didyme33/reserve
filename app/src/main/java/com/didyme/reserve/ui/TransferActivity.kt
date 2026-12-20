@@ -1,5 +1,6 @@
 package com.didyme.reserve.ui
 
+import com.didyme.reserve.L
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -20,7 +21,7 @@ class TransferActivity : Screen() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         body = vertical()
-        setScreen(vertical(appBar("Reprendre les modèles de Verbatim", "Une seule fois, rien à retélécharger", true), scroll(body)))
+        setScreen(vertical(appBar(L("Reprendre les modèles de Verbatim", "Take over Verbatim's models"), L("Une seule fois, rien à retélécharger", "Once, nothing to download again"), true), scroll(body)))
     }
 
     override fun onResume() {
@@ -58,7 +59,7 @@ class TransferActivity : Screen() {
         val total = items.sumOf { it.model.sizeBytes }
 
         if (s.step == Transfer.Step.IDLE && items.isEmpty()) {
-            body.addView(text(if (t.source() == null) "Verbatim n'est pas installée sur ce téléphone." else "Verbatim n'a plus de modèle à elle : tout est déjà dans Réserve.", 15f, p.muted).apply {
+            body.addView(text(if (t.source() == null) L("Verbatim n'est pas installée sur ce téléphone.", "Verbatim is not installed on this phone.") else L("Verbatim n'a plus de modèle à elle : tout est déjà dans Réserve.", "Verbatim has no models of its own left: everything is already in Réserve."), 15f, p.muted).apply {
                 setPadding(dp(20), dp(12), dp(20), dp(12))
             })
             return
@@ -67,11 +68,11 @@ class TransferActivity : Screen() {
         // 1. Test de prêt
         stepRow(
             when (s.step) { Transfer.Step.IDLE -> 0; Transfer.Step.CHECK -> 1; else -> if (s.check != null) 2 else 1 },
-            "Test de prêt",
+            L("Test de prêt", "Lending test"),
             when {
-                s.step == Transfer.Step.FAILED && s.items.none { it.finished || it.error != null } -> s.error ?: "Échec"
-                s.check != null -> "Verbatim sait lire les modèles prêtés par Réserve."
-                else -> "Verbatim doit savoir lire un modèle prêté. S'il échoue, rien n'est déplacé."
+                s.step == Transfer.Step.FAILED && s.items.none { it.finished || it.error != null } -> s.error ?: L("Échec", "Failed")
+                s.check != null -> L("Verbatim sait lire les modèles prêtés par Réserve.", "Verbatim can read the models lent by Réserve.")
+                else -> L("Verbatim doit savoir lire un modèle prêté. S'il échoue, rien n'est déplacé.", "Verbatim must be able to read a lent model. If it fails, nothing is moved.")
             },
         )
 
@@ -81,7 +82,7 @@ class TransferActivity : Screen() {
         items.forEach { i ->
             val right = when {
                 i.finished -> "${Format.size(i.model.sizeBytes)} ✓"
-                i.error != null -> "échec"
+                i.error != null -> L("échec", "failed")
                 i.done > 0 -> "${i.done * 100 / i.model.sizeBytes.coerceAtLeast(1)} %"
                 else -> Format.size(i.model.sizeBytes)
             }
@@ -92,21 +93,21 @@ class TransferActivity : Screen() {
         }
         stepRow(
             when (s.step) { Transfer.Step.COPY -> 1; Transfer.Step.DONE -> 2; Transfer.Step.FAILED -> if (done > 0) 1 else 0; else -> 0 },
-            if (s.step == Transfer.Step.COPY) "Transfert · ${done + 1} sur ${items.size}" else "Transfert · ${items.size} modèles, ${Format.size(total)}",
-            "Copié, vérifié, puis effacé chez Verbatim.",
+            if (s.step == Transfer.Step.COPY) L("Transfert · ${done + 1} sur ${items.size}", "Transfer · ${done + 1} of ${items.size}") else L("Transfert · ${items.size} modèles, ${Format.size(total)}", "Transfer · ${items.size} models, ${Format.size(total)}"),
+            L("Copié, vérifié, puis effacé chez Verbatim.", "Copied, verified, then deleted from Verbatim."),
             files,
         )
 
         // 3. Couper le réseau
         stepRow(
             if (s.step == Transfer.Step.DONE) 1 else 0,
-            "Verbatim sans réseau",
-            "Verbatim 0.8 n'a plus la permission Réseau : il n'en a plus besoin. Les modèles qui lui manqueront passeront par Réserve.",
+            L("Verbatim sans réseau", "Verbatim without network"),
+            L("Verbatim 0.8 n'a plus la permission Réseau : il n'en a plus besoin. Les modèles qui lui manqueront passeront par Réserve.", "Verbatim 0.8 no longer has the Network permission: it no longer needs it. Any model it lacks will come through Réserve."),
         )
 
         val biggest = items.filterNot { it.finished }.maxOfOrNull { it.model.sizeBytes } ?: 0
         if (s.step != Transfer.Step.DONE) body.addView(text(
-            "Place nécessaire pendant le transfert : ${Format.size(biggest)} de plus que d'habitude, le temps du plus gros fichier. Verbatim reste utilisable ; un modèle en cours de copie est indisponible quelques secondes.",
+            L("Place nécessaire pendant le transfert : ${Format.size(biggest)} de plus que d'habitude, le temps du plus gros fichier. Verbatim reste utilisable ; un modèle en cours de copie est indisponible quelques secondes.", "Space needed during the transfer: ${Format.size(biggest)} more than usual, for the largest file. Verbatim stays usable; a model being copied is unavailable for a few seconds."),
             12.5f, p.muted,
         ).apply { setPadding(dp(20), dp(10), dp(20), dp(6)) })
         if (s.step == Transfer.Step.FAILED && s.error != null && s.items.any { it.finished || it.error != null }) {
@@ -115,10 +116,10 @@ class TransferActivity : Screen() {
 
         body.addView(space(weight = 1f))
         val action = when {
-            t.running -> button("Mettre en pause") { t.pause() }
-            s.step == Transfer.Step.DONE -> button("Terminé", Kind.PRIMARY) { finish() }
-            s.step == Transfer.Step.FAILED || s.items.any { it.finished } -> button("Reprendre", Kind.PRIMARY) { t.start() }
-            else -> button("Transférer ${Format.size(total)}", Kind.PRIMARY) { t.start() }
+            t.running -> button(L("Mettre en pause", "Pause")) { t.pause() }
+            s.step == Transfer.Step.DONE -> button(L("Terminé", "Done"), Kind.PRIMARY) { finish() }
+            s.step == Transfer.Step.FAILED || s.items.any { it.finished } -> button(L("Reprendre", "Resume"), Kind.PRIMARY) { t.start() }
+            else -> button(L("Transférer ${Format.size(total)}", "Transfer ${Format.size(total)}"), Kind.PRIMARY) { t.start() }
         }
         body.addView(action.apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(dp(18), dp(10), dp(18), dp(18)) }

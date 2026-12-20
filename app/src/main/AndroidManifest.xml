@@ -4,7 +4,7 @@
     <!-- Réservée aux apps signées avec la même clé (Verbatim, Touche, Glyphe). -->
     <permission
         android:name="com.didyme.reserve.permission.MODELS"
-        android:label="Emprunter les modèles de Réserve"
+        android:label="@string/permission_label"
         android:protectionLevel="signature" />
     <!-- Réserve aussi s'en sert : pour lire les anciens modèles de Verbatim lors du transfert. -->
     <uses-permission android:name="com.didyme.reserve.permission.MODELS" />
@@ -28,6 +28,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="Réserve"
+        android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.Reserve">
 
