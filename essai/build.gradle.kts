@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -6,7 +8,24 @@ plugins {
 // « Essai de prêt » : vérifie sur le téléphone qu'une autre app peut emprunter les modèles de
 // Réserve et les faire tourner (voix Piper par sherpa-onnx, Gemma 4 par LiteRT-LM). Le code de
 // `com.didyme.reserve.client` (et `cpp/reserve_fs.c`) est celui que reprendront Verbatim et Touche.
+// Clé de publication, hors du dépôt : ~/.gradle/gradle.properties donne le chemin de son
+// fichier de réglages (didyme.signing=…). Sans elle, la release ne se construit pas : mieux
+// qu'un APK signé d'une autre clé, qu'Android refuserait d'installer par-dessus.
+val releaseSigning = providers.gradleProperty("didyme.signing").orNull
+    ?.let { path -> Properties().apply { file(path).inputStream().use { load(it) } } }
+
 android {
+    signingConfigs {
+        create("release") {
+            releaseSigning?.let { p ->
+                storeFile = file(p.getProperty("storeFile"))
+                storePassword = p.getProperty("storePassword")
+                keyAlias = p.getProperty("keyAlias")
+                keyPassword = p.getProperty("keyPassword")
+            }
+        }
+    }
+
     namespace = "com.didyme.reserve.essai"
     compileSdk = 35
     ndkVersion = "29.0.14206865"
@@ -26,7 +45,9 @@ android {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            // Clé commune à Réserve, Verbatim, Glyphe et Touche : la permission « signature »
+            // de Réserve ne s'accorde qu'aux applis signées comme elle.
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
