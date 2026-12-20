@@ -1,5 +1,80 @@
 # Réserve
 
+<p align="center">
+  <img src="docs/captures/installes.png" width="270" alt="Les modèles installés, la place occupée et les apps qui empruntent chacun d'eux">
+  <img src="docs/captures/catalogue.png" width="270" alt="Le catalogue : Gemma, Qwen, TranslateGemma, Kroko…">
+  <img src="docs/captures/verbatim.png" width="270" alt="Les modèles que Verbatim emprunte à Réserve">
+</p>
+
+[English](#english) · [Français](#français)
+
+## English
+
+**The AI models of my Android apps, stored once.**
+
+Verbatim (voice recorder), Touche (keyboard) and Glyphe (text in images) need the same models:
+Gemma 4 to summarize and rewrite, Parakeet and Kroko for dictation, Bergamot to translate, the
+Piper voices. Rather than each downloading its own copy (2.6 GB for Gemma alone), they borrow them
+from Réserve.
+
+Réserve is **the only one** in the family with network access, and only to Hugging Face. The
+other apps can therefore drop their network permission: the text and audio they handle cannot
+leave the phone, not even by mistake.
+
+The interface is in French.
+
+### Install and get updates
+
+1. Install [Obtainium](https://github.com/ImranR98/Obtainium/releases/latest) (`app-arm64-v8a-release.apk` on almost every recent phone). It follows GitHub releases and offers each new version.
+2. On the phone, open this link: **[add Réserve to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Didyme33/reserve)**, then tap ＋ and *Install*.
+
+Without Obtainium: the APK from the [latest release](https://github.com/Didyme33/reserve/releases/latest), installed by hand (again for every version).
+
+SHA-256 fingerprint of the signing certificate, shown by Obtainium on the app's page:
+`B7:40:FE:EE:D7:AD:22:89:50:0B:9E:36:4A:0F:8E:DF:F1:C4:1A:1C:B6:E6:61:DB:0C:7F:3B:91:9E:ED:E8:B5`.
+Versions older than 20 December 2026 were signed with another key: uninstall such a version before installing the new one.
+
+### What it does
+
+- **Catalog**: 95 models (transcription, translation, voices, language models), sorted by use.
+  Each file has its URL, pinned to a precise revision of the Hugging Face repository, its size
+  and its SHA-256 checksum.
+- **Download**: from `huggingface.co` and `*.hf.co` only; redirects are followed by hand so that
+  every host is checked. Resumes after a dropped connection (`Range`), even after a reboot. The
+  checksum is verified before a file is accepted: if it does not match, the file is deleted,
+  never lent. Wi-Fi only by default, with a possible exception.
+- **Lending**: an app of the family asks for a model and receives, in a single call, read-only
+  descriptors of all its files. Nothing is copied.
+- **Used by**: each loan records the app and the use it declares (“Verbatim · Summary”). Deleting
+  a model still in use asks for confirmation and says what will stop working.
+- **Requests from an app**: Verbatim or Touche open a Réserve sheet (“Verbatim is asking for a
+  model…”). Nothing downloads without your consent.
+- **Take over Verbatim's models**: once, without downloading anything again. Réserve first checks
+  that Verbatim can borrow a model (otherwise nothing moves), then, model by model, copies the
+  files Verbatim shows it read-only, verifies their checksums, and asks Verbatim to delete its
+  copy. Only the space of the largest model is needed.
+- **New version on Hugging Face**: before each install, and on request from a model's page,
+  Réserve compares the pinned revision with the repository's main branch (two `paths-info`
+  calls, without downloading the large files). If a file changed, it says so without blocking
+  anything: date, author's message, size and full SHA-256 of both versions. You keep the verified
+  version, or knowingly take the new one: it is then checked against the checksum announced by
+  Hugging Face, the page shows “Version replaced”, and you can go back to the verified version.
+  For an installed model, the old version stays lent until the new one has arrived and been
+  checked.
+- **Export and import a model**: each model exports to a `.tar` file (a `reserve.json` manifest,
+  then its files), which also opens with `tar` on a computer. On import, offline, each file is
+  verified before being stored. An archive of a different version than the one in use asks for
+  consent, like a new version.
+
+### License
+
+GNU GPL v3: see `LICENSE`. The technical documentation below (how lending works, architecture,
+build) is in French.
+
+---
+
+## Français
+
 **Les modèles d'IA de mes apps Android, en un seul exemplaire.**
 
 Verbatim (dictaphone) et Touche (clavier) ont besoin des mêmes modèles : Gemma 4 pour résumer et
@@ -14,12 +89,6 @@ traitent ne peuvent plus quitter le téléphone, même par erreur.
 > État : **v0.2.1**. Téléchargement vérifié, prêt aux apps de la famille, reprise des modèles de
 > Verbatim. Verbatim 0.8 emprunte ses modèles à Réserve et n'a plus de permission Réseau.
 > Touche se branchera ensuite.
-
-<p align="center">
-  <img src="docs/captures/installes.png" width="270" alt="Les modèles installés, la place occupée et les apps qui empruntent chacun d'eux">
-  <img src="docs/captures/catalogue.png" width="270" alt="Le catalogue : Gemma, Qwen, TranslateGemma, Kroko…">
-  <img src="docs/captures/verbatim.png" width="270" alt="Les modèles que Verbatim emprunte à Réserve">
-</p>
 
 ## Installer et recevoir les mises à jour
 
