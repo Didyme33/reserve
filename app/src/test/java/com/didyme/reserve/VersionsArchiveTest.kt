@@ -250,6 +250,23 @@ class VersionsArchiveTest {
         assertTrue(store.replacements().isEmpty())
     }
 
+    /** Une version acceptée sur le téléphone, puis reprise par le catalogue : à jour, sans rien retélécharger. */
+    @Test fun anAcceptedVersionBecomesTheCatalogOne() {
+        val base = spec()
+        val newer = "nouveaux poids".repeat(80).toByteArray()
+        val next = spec(newer)
+        val store = tmp().also { install(it, next, newer) }
+        store.setReplacement("essai", Replacement("essai", 1, "huggingface", listOf(ReplacedFile("model.onnx", base.files[0].sha256, sha(newer), newer.size.toLong(), "u"))))
+        assertTrue(store.isCurrent(Replacements.apply(listOf(base), store.replacements()).single()))
+        val updated = Replacements.apply(listOf(next), store.replacements()).single()
+        assertNull(updated.replacement)
+        assertTrue(store.isCurrent(updated))
+        // Une autre version que celle du nouveau catalogue : elle reste prêtée, mais n'est plus à jour.
+        val other = tmp().also { install(it, base) }
+        assertTrue(other.isInstalled("essai"))
+        assertFalse(other.isCurrent(updated))
+    }
+
     // --- nouvelles versions sur Hugging Face -----------------------------------------------------
 
     /** Réponses réelles de `paths-info` du 15/12/2026 pour Gemma 4 E2B LiteRT. */
