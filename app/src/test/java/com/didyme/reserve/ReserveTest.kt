@@ -26,7 +26,7 @@ class ReserveTest {
     private val catalog = Catalog.parse(File("src/main/assets/catalog.json").readText())
 
     @Test fun catalogIsSound() {
-        assertEquals(95, catalog.size)
+        assertEquals(98, catalog.size)
         assertEquals(catalog.size, catalog.map { it.id }.toSet().size)
         for (m in catalog) {
             assertEquals(m.id, m.sizeBytes, m.files.sumOf { it.size })

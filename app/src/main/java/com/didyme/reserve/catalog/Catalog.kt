@@ -97,15 +97,15 @@ object Catalog {
 
 private val NAMES_EN = mapOf(
     "fr" to "French", "en" to "English", "es" to "Spanish", "de" to "German", "it" to "Italian", "pt" to "Portuguese",
-    "nl" to "Dutch", "pl" to "Polish", "cs" to "Czech", "uk" to "Ukrainian", "ru" to "Russian",
+    "nl" to "Dutch", "pl" to "Polish", "cs" to "Czech", "sk" to "Slovak", "uk" to "Ukrainian", "ru" to "Russian",
 )
 private val NAMES = mapOf(
     "fr" to "Français", "en" to "Anglais", "es" to "Espagnol", "de" to "Allemand", "it" to "Italien", "pt" to "Portugais",
-    "nl" to "Néerlandais", "pl" to "Polonais", "cs" to "Tchèque", "uk" to "Ukrainien", "ru" to "Russe",
+    "nl" to "Néerlandais", "pl" to "Polonais", "cs" to "Tchèque", "sk" to "Slovaque", "uk" to "Ukrainien", "ru" to "Russe",
 )
 private val ADJ = mapOf(
     "fr" to "française", "en" to "anglaise", "es" to "espagnole", "de" to "allemande", "it" to "italienne", "pt" to "portugaise",
-    "nl" to "néerlandaise", "pl" to "polonaise", "cs" to "tchèque", "uk" to "ukrainienne", "ru" to "russe",
+    "nl" to "néerlandaise", "pl" to "polonaise", "cs" to "tchèque", "sk" to "slovaque", "uk" to "ukrainienne", "ru" to "russe",
 )
 
 fun langName(code: String) = (if (Lang.french) NAMES else NAMES_EN)[code] ?: code
