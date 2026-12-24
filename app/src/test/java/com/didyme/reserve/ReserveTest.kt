@@ -26,7 +26,7 @@ class ReserveTest {
     private val catalog = Catalog.parse(File("src/main/assets/catalog.json").readText())
 
     @Test fun catalogIsSound() {
-        assertEquals(98, catalog.size)
+        assertEquals(102, catalog.size)
         assertEquals(catalog.size, catalog.map { it.id }.toSet().size)
         for (m in catalog) {
             assertEquals(m.id, m.sizeBytes, m.files.sumOf { it.size })
@@ -57,6 +57,19 @@ class ReserveTest {
         assertEquals(Group.AI, m("gemma-4-e2b-litert").group)
         assertEquals(Group.VOICE, m("espeak-ng-data").group)
         assertEquals("litert-community/gemma-4-E2B-it-litert-lm", m("gemma-4-e2b-litert").source)
+    }
+
+    @Test fun chineseIsInTheCatalog() {
+        fun m(id: String) = catalog.first { it.id == id }
+        assertEquals("Chinois → anglais", m("bergamot-zh-en").title)
+        assertEquals("Anglais → chinois", m("bergamot-en-zh").title)
+        assertEquals("Voix chinoise · Xiao Ya", m("piper-zh").title)
+        assertEquals("LiteRT-LM · 13 langues", m("gemma-4-e2b-litert").subtitle)
+        // Vers le chinois, le vocabulaire d'arrivée n'est pas celui de départ.
+        assertEquals(listOf("model", "shortlist", "vocab", "vocab-target"), m("bergamot-en-zh").files.map { it.role })
+        // Les voix chinoises se prononcent avec un lexique et trois règles, sans espeak-ng.
+        for (v in listOf("piper-zh", "piper-zh-chaowen"))
+            assertEquals(listOf("model", "tokens", "lexicon", "fst-phone", "fst-date", "fst-number"), m(v).files.map { it.role })
     }
 
     @Test fun storeChecksPathsFingerprintsAndUses() {

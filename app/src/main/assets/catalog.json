@@ -952,6 +952,42 @@
   ]
  },
  {
+  "id": "bergamot-zh-en",
+  "name": "Bergamot ZH\u2192EN",
+  "kind": "mt",
+  "engine": "bergamot",
+  "languages": [
+   "zh",
+   "en"
+  ],
+  "forcedLanguage": true,
+  "streaming": false,
+  "sizeBytes": 70084668,
+  "files": [
+   {
+    "role": "model",
+    "path": "model.zhen.intgemm.alphas.bin",
+    "size": 59504955,
+    "sha256": "3535442962ec8f4a553cc19b206befcac689ee9cddaea44fa91e21527fc30ac2",
+    "url": "https://huggingface.co/manateelazycat/firefox-translations-93-pairs/resolve/32fd180b178abf56cb0ff01410ab23d470074966/zhen/model.zhen.intgemm.alphas.bin"
+   },
+   {
+    "role": "shortlist",
+    "path": "lex.50.50.zhen.s2t.bin",
+    "size": 9220016,
+    "sha256": "cdcad3592dc2bc4676c34c4d37203f7649ee989195cf083cbb60f1ea011f976b",
+    "url": "https://huggingface.co/manateelazycat/firefox-translations-93-pairs/resolve/32fd180b178abf56cb0ff01410ab23d470074966/zhen/lex.50.50.zhen.s2t.bin"
+   },
+   {
+    "role": "vocab",
+    "path": "vocab.zhen.spm",
+    "size": 1359697,
+    "sha256": "dff594318ab7d8b7b60b844ab98ebe6b932ae8045fab15235404c787715965b3",
+    "url": "https://huggingface.co/manateelazycat/firefox-translations-93-pairs/resolve/32fd180b178abf56cb0ff01410ab23d470074966/zhen/vocab.zhen.spm"
+   }
+  ]
+ },
+ {
   "id": "bergamot-en-fr",
   "name": "Bergamot EN\u2192FR",
   "kind": "mt",
@@ -1344,6 +1380,49 @@
     "size": 904455,
     "sha256": "56ee63e14e8cb926c394242adc3ed7cc602644c3d33058cff2ce2959d52a6258",
     "url": "https://huggingface.co/TiberiuCristianLeon/Bergamot/resolve/18008da9d2922dde09dae47f5fee71cac4253701/base-memory/enru/vocab.enru.spm"
+   }
+  ]
+ },
+ {
+  "id": "bergamot-en-zh",
+  "name": "Bergamot EN\u2192ZH",
+  "kind": "mt",
+  "engine": "bergamot",
+  "languages": [
+   "en",
+   "zh"
+  ],
+  "forcedLanguage": true,
+  "streaming": false,
+  "sizeBytes": 51078159,
+  "files": [
+   {
+    "role": "model",
+    "path": "model.enzh.intgemm.alphas.bin",
+    "size": 42992955,
+    "sha256": "ce4486f728641a36269a245248dcb53405e76d96d9eba68dcb4172f29521e092",
+    "url": "https://huggingface.co/manateelazycat/firefox-translations-93-pairs/resolve/32fd180b178abf56cb0ff01410ab23d470074966/enzh/model.enzh.intgemm.alphas.bin"
+   },
+   {
+    "role": "shortlist",
+    "path": "lex.50.50.enzh.s2t.bin",
+    "size": 6506248,
+    "sha256": "4a5e5827788060f1d718a8132b69440929387514a045796e9b77f935db68c055",
+    "url": "https://huggingface.co/manateelazycat/firefox-translations-93-pairs/resolve/32fd180b178abf56cb0ff01410ab23d470074966/enzh/lex.50.50.enzh.s2t.bin"
+   },
+   {
+    "role": "vocab",
+    "path": "srcvocab.enzh.spm",
+    "size": 806952,
+    "sha256": "bd9b65504acc6d9726dd281f7defc2adb7c2c22d0688fe2f84697de25197c8c5",
+    "url": "https://huggingface.co/manateelazycat/firefox-translations-93-pairs/resolve/32fd180b178abf56cb0ff01410ab23d470074966/enzh/srcvocab.enzh.spm"
+   },
+   {
+    "role": "vocab-target",
+    "path": "trgvocab.enzh.spm",
+    "size": 772004,
+    "sha256": "aded6993c36e440284d11cec3f6b8aef9c0e43188a772d80be342a713adf223d",
+    "url": "https://huggingface.co/manateelazycat/firefox-translations-93-pairs/resolve/32fd180b178abf56cb0ff01410ab23d470074966/enzh/trgvocab.enzh.spm"
    }
   ]
  },
@@ -5426,6 +5505,118 @@
   ]
  },
  {
+  "id": "piper-zh",
+  "name": "Xiao Ya \u00b7 Chine",
+  "kind": "tts",
+  "engine": "piper",
+  "languages": [
+   "zh"
+  ],
+  "forcedLanguage": true,
+  "streaming": false,
+  "sizeBytes": 65499397,
+  "files": [
+   {
+    "role": "model",
+    "path": "zh_CN-xiao_ya-medium.onnx",
+    "size": 63222141,
+    "sha256": "c8882021fe2da5440870c4d18a45ffd8036ee3219660b0eef8a1f57cc3f0c166",
+    "url": "https://huggingface.co/csukuangfj2/vits-piper-zh_CN-xiao_ya-medium/resolve/79e24967a196e2aeb8ee72b067fb4c0cceacc8e0/zh_CN-xiao_ya-medium.onnx"
+   },
+   {
+    "role": "tokens",
+    "path": "tokens.txt",
+    "size": 485,
+    "sha256": "e9e6d2838a2676749adbf0376c4cf3c3cd28eb27ed953dcc2adcab8db3c33ba7",
+    "url": "https://huggingface.co/csukuangfj2/vits-piper-zh_CN-xiao_ya-medium/resolve/79e24967a196e2aeb8ee72b067fb4c0cceacc8e0/tokens.txt"
+   },
+   {
+    "role": "lexicon",
+    "path": "lexicon.txt",
+    "size": 2064505,
+    "sha256": "003e76f89fec389ec109b557f47cc315a1ac31a99091f0cc9d15949f9024416b",
+    "url": "https://huggingface.co/csukuangfj2/vits-piper-zh_CN-xiao_ya-medium/resolve/79e24967a196e2aeb8ee72b067fb4c0cceacc8e0/lexicon.txt"
+   },
+   {
+    "role": "fst-phone",
+    "path": "phone.fst",
+    "size": 88630,
+    "sha256": "1ac2b6fa56b1442320c4de7db08353bab8963a2b57f365eebcdd3a2d3562f8d7",
+    "url": "https://huggingface.co/csukuangfj2/vits-piper-zh_CN-xiao_ya-medium/resolve/79e24967a196e2aeb8ee72b067fb4c0cceacc8e0/phone.fst"
+   },
+   {
+    "role": "fst-date",
+    "path": "date.fst",
+    "size": 59154,
+    "sha256": "eb8aa079ae3cb81d8f4404992f39d61a0cb990947512b5b8d1e54d1f6980e718",
+    "url": "https://huggingface.co/csukuangfj2/vits-piper-zh_CN-xiao_ya-medium/resolve/79e24967a196e2aeb8ee72b067fb4c0cceacc8e0/date.fst"
+   },
+   {
+    "role": "fst-number",
+    "path": "number.fst",
+    "size": 64482,
+    "sha256": "743f402181fcfebf76cc2f0546b71fa26476e626fbe4e460fb7b4c3a7a8bd5bd",
+    "url": "https://huggingface.co/csukuangfj2/vits-piper-zh_CN-xiao_ya-medium/resolve/79e24967a196e2aeb8ee72b067fb4c0cceacc8e0/number.fst"
+   }
+  ]
+ },
+ {
+  "id": "piper-zh-chaowen",
+  "name": "Chaowen \u00b7 Chine",
+  "kind": "tts",
+  "engine": "piper",
+  "languages": [
+   "zh"
+  ],
+  "forcedLanguage": true,
+  "streaming": false,
+  "sizeBytes": 65499397,
+  "files": [
+   {
+    "role": "model",
+    "path": "zh_CN-chaowen-medium.onnx",
+    "size": 63222141,
+    "sha256": "1cb646ea826a6ee73e329ea06319fb8d459da8a35be6c1ba30210387deb3bc55",
+    "url": "https://huggingface.co/csukuangfj2/vits-piper-zh_CN-chaowen-medium/resolve/430ecaf3f99385508293860c1ae883a4120c71af/zh_CN-chaowen-medium.onnx"
+   },
+   {
+    "role": "tokens",
+    "path": "tokens.txt",
+    "size": 485,
+    "sha256": "e9e6d2838a2676749adbf0376c4cf3c3cd28eb27ed953dcc2adcab8db3c33ba7",
+    "url": "https://huggingface.co/csukuangfj2/vits-piper-zh_CN-chaowen-medium/resolve/430ecaf3f99385508293860c1ae883a4120c71af/tokens.txt"
+   },
+   {
+    "role": "lexicon",
+    "path": "lexicon.txt",
+    "size": 2064505,
+    "sha256": "003e76f89fec389ec109b557f47cc315a1ac31a99091f0cc9d15949f9024416b",
+    "url": "https://huggingface.co/csukuangfj2/vits-piper-zh_CN-chaowen-medium/resolve/430ecaf3f99385508293860c1ae883a4120c71af/lexicon.txt"
+   },
+   {
+    "role": "fst-phone",
+    "path": "phone.fst",
+    "size": 88630,
+    "sha256": "1ac2b6fa56b1442320c4de7db08353bab8963a2b57f365eebcdd3a2d3562f8d7",
+    "url": "https://huggingface.co/csukuangfj2/vits-piper-zh_CN-chaowen-medium/resolve/430ecaf3f99385508293860c1ae883a4120c71af/phone.fst"
+   },
+   {
+    "role": "fst-date",
+    "path": "date.fst",
+    "size": 59154,
+    "sha256": "eb8aa079ae3cb81d8f4404992f39d61a0cb990947512b5b8d1e54d1f6980e718",
+    "url": "https://huggingface.co/csukuangfj2/vits-piper-zh_CN-chaowen-medium/resolve/430ecaf3f99385508293860c1ae883a4120c71af/date.fst"
+   },
+   {
+    "role": "fst-number",
+    "path": "number.fst",
+    "size": 64482,
+    "sha256": "743f402181fcfebf76cc2f0546b71fa26476e626fbe4e460fb7b4c3a7a8bd5bd",
+    "url": "https://huggingface.co/csukuangfj2/vits-piper-zh_CN-chaowen-medium/resolve/430ecaf3f99385508293860c1ae883a4120c71af/number.fst"
+   }
+  ]
+ },
+ {
   "id": "translategemma-4b",
   "name": "TranslateGemma 4B",
   "kind": "llm",
@@ -5442,7 +5633,8 @@
    "cs",
    "sk",
    "uk",
-   "ru"
+   "ru",
+   "zh"
   ],
   "forcedLanguage": true,
   "streaming": false,
@@ -5474,7 +5666,8 @@
    "cs",
    "sk",
    "uk",
-   "ru"
+   "ru",
+   "zh"
   ],
   "forcedLanguage": false,
   "streaming": false,
@@ -5506,7 +5699,8 @@
    "cs",
    "sk",
    "uk",
-   "ru"
+   "ru",
+   "zh"
   ],
   "forcedLanguage": false,
   "streaming": false,
@@ -5538,7 +5732,8 @@
    "cs",
    "sk",
    "uk",
-   "ru"
+   "ru",
+   "zh"
   ],
   "forcedLanguage": false,
   "streaming": false,
@@ -5570,7 +5765,8 @@
    "cs",
    "sk",
    "uk",
-   "ru"
+   "ru",
+   "zh"
   ],
   "forcedLanguage": false,
   "streaming": false,
@@ -5602,7 +5798,8 @@
    "cs",
    "sk",
    "uk",
-   "ru"
+   "ru",
+   "zh"
   ],
   "forcedLanguage": false,
   "streaming": false,
