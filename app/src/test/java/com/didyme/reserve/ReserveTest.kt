@@ -26,7 +26,7 @@ class ReserveTest {
     private val catalog = Catalog.parse(File("src/main/assets/catalog.json").readText())
 
     @Test fun catalogIsSound() {
-        assertEquals(103, catalog.size)
+        assertEquals(104, catalog.size)
         assertEquals(catalog.size, catalog.map { it.id }.toSet().size)
         for (m in catalog) {
             assertEquals(m.id, m.sizeBytes, m.files.sumOf { it.size })
@@ -57,6 +57,16 @@ class ReserveTest {
         assertEquals(Group.AI, m("gemma-4-e2b-litert").group)
         assertEquals(Group.VOICE, m("espeak-ng-data").group)
         assertEquals("litert-community/gemma-4-E2B-it-litert-lm", m("gemma-4-e2b-litert").source)
+    }
+
+    @Test fun chipModelsStayOnTheirChip() {
+        val id = "gemma-4-e2b-g6"
+        assertEquals("Puce d’IA · pour Glyphe", catalog.first { it.id == id }.subtitle)
+        assertTrue(Catalog.forDevice(catalog, "Tensor G6").any { it.id == id })
+        for (other in listOf("Tensor G5", "SM8850", "")) {
+            assertFalse(Catalog.forDevice(catalog, other).any { it.id == id })
+            assertEquals(103, Catalog.forDevice(catalog, other).size)
+        }
     }
 
     @Test fun chineseIsInTheCatalog() {

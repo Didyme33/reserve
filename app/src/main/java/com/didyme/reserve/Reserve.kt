@@ -3,6 +3,7 @@ package com.didyme.reserve
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
+import android.os.Build
 import com.didyme.reserve.catalog.Catalog
 import com.didyme.reserve.catalog.ModelSpec
 import com.didyme.reserve.catalog.Replacements
@@ -31,9 +32,10 @@ object Reserve {
 
     @Synchronized fun archives(ctx: Context) = archives ?: com.didyme.reserve.store.Archives(ctx.applicationContext).also { archives = it }
 
-    /** Le catalogue tel que publié, avec ses empreintes vérifiées. */
-    @Synchronized fun baseCatalog(ctx: Context): List<ModelSpec> = base ?: Catalog.parse(
-        ctx.assets.open("catalog.json").bufferedReader().use { it.readText() }
+    /** Le catalogue tel que publié (sans les modèles faits pour une autre puce), avec ses empreintes vérifiées. */
+    @Synchronized fun baseCatalog(ctx: Context): List<ModelSpec> = base ?: Catalog.forDevice(
+        Catalog.parse(ctx.assets.open("catalog.json").bufferedReader().use { it.readText() }),
+        if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL else "",
     ).also { base = it }
 
     /** Le catalogue en usage : celui publié, avec les versions acceptées à sa place. */

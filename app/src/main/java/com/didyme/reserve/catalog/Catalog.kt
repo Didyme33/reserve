@@ -20,6 +20,8 @@ data class ModelSpec(
     val languages: List<String>,
     val sizeBytes: Long,
     val files: List<ModelFile>,
+    /** Fait pour une seule puce (« Tensor G6 ») ; null : pour tous les téléphones. */
+    val soc: String? = null,
     /** Version acceptée à la place de celle du catalogue (null : la version vérifiée). */
     val replacement: Replacement? = null,
 ) {
@@ -40,7 +42,7 @@ data class ModelSpec(
     val subtitle: String get() = when (kind) {
         "mt" -> "Bergamot"
         "tts" -> "Piper · ${name.substringAfter(" · ", "")}".trimEnd(' ', '·')
-        "llm" -> when (engine) { "litert" -> "LiteRT-LM"; else -> "llama.cpp" } + L(" · ${languages.size} langues", " · ${languages.size} languages")
+        "llm" -> if (soc != null) L("Puce d’IA · pour Glyphe", "AI chip · for Glyphe") else when (engine) { "litert" -> "LiteRT-LM"; else -> "llama.cpp" } + L(" · ${languages.size} langues", " · ${languages.size} languages")
         "asr" -> if (id.startsWith("kroko")) L("dictée en direct", "live dictation") else if (languages.size == 1) langName(languages[0]) else L("${languages.size} langues", "${languages.size} languages")
         else -> ""
     }
@@ -80,9 +82,13 @@ object Catalog {
                     val f = files.getJSONObject(it)
                     ModelFile(f.getString("role"), f.getString("path"), f.getString("url"), f.getLong("size"), f.getString("sha256"))
                 },
+                soc = o.optString("soc").ifEmpty { null },
             )
         }
     }
+
+    /** Sans les modèles faits pour une autre puce que [soc] (`Build.SOC_MODEL`) : ils n'y marcheraient pas. */
+    fun forDevice(all: List<ModelSpec>, soc: String) = all.filter { it.soc == null || it.soc == soc }
 
     /** « https://huggingface.co/<owner>/<repo>/resolve/… » → « owner/repo ». */
     fun repoOf(url: String): String {
