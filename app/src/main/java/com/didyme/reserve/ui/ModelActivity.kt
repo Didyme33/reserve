@@ -149,6 +149,10 @@ class ModelActivity : Screen() {
             line(L("Installé le", "Installed on"), Format.date(store.installedAt(model.id)))
         }
         body.addView(kv)
+        if (model.engine == "pocket") body.addView(text(
+            L("Voix et modèle de Kyutai (CC BY 4.0, voix CC0), conversion de stephvax. Réserve adapte les fichiers sur le téléphone après les avoir téléchargés, puis vérifie le résultat. Cette version ne peut pas imiter une autre voix.",
+                "Voice and model by Kyutai (CC BY 4.0, voice CC0), converted by stephvax. Réserve adapts the files on the phone after downloading them, then checks the result. This version cannot imitate another voice."),
+            12.5f, p.muted).apply { setPadding(dp(20), dp(2), dp(20), dp(8)) })
         if (r != null) {
             val from = when (r.source) {
                 "fichier" -> L("importée d'une archive", "imported from an archive")

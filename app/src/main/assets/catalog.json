@@ -4973,6 +4973,93 @@
   ]
  },
  {
+  "id": "pocket-fr-estelle",
+  "name": "Estelle · Kyutai",
+  "kind": "tts",
+  "engine": "pocket",
+  "languages": [
+   "fr"
+  ],
+  "forcedLanguage": true,
+  "streaming": false,
+  "sizeBytes": 173616029,
+  "files": [
+   {
+    "role": "lm-main",
+    "path": "lm_main.int8.onnx",
+    "size": 75871231,
+    "sha256": "f7ff315e214080c065879b2c8f6a2c44a45bedd1f04c84650f5d3e6567a2e479",
+    "url": "https://huggingface.co/stephvax/pocket-tts-onnx/resolve/2e4b52667ad0a0f45de61b0bf5065d320c0bdb28/onnx/french/flow_lm_main_int8.onnx",
+    "adapt": {
+     "asset": "retouches/pocket-fr-estelle/lm_main.int8.onnx.retouche",
+     "size": 75869971,
+     "sha256": "f8679f59def46947017621eb1ef168177dd6fa9a441d8473ca46cbd4778916e1"
+    }
+   },
+   {
+    "role": "lm-flow",
+    "path": "lm_flow.onnx",
+    "size": 39081948,
+    "sha256": "958cd1f75baa654f94ceb5a0722bbe34705ff9d578eac1fa8bfcf3d0dd660478",
+    "url": "https://huggingface.co/stephvax/pocket-tts-onnx/resolve/2e4b52667ad0a0f45de61b0bf5065d320c0bdb28/onnx/french/flow_lm_flow.onnx",
+    "adapt": {
+     "asset": "retouches/pocket-fr-estelle/lm_flow.onnx.retouche",
+     "size": 39081891,
+     "sha256": "c5d356c76b848dd405d2be898df5f0c791c33adadcb16ddf285e87f0e0a046cb"
+    }
+   },
+   {
+    "role": "decoder",
+    "path": "decoder.onnx",
+    "size": 41422797,
+    "sha256": "ac4eb455e6238049ba66c11caca6e05e01a2c3990d70cd45ed166cfc067753b2",
+    "url": "https://huggingface.co/stephvax/pocket-tts-onnx/resolve/2e4b52667ad0a0f45de61b0bf5065d320c0bdb28/onnx/french/mimi_decoder.onnx",
+    "adapt": {
+     "asset": "retouches/pocket-fr-estelle/decoder.onnx.retouche",
+     "size": 41422037,
+     "sha256": "e5b9da49bf8269713ab58bb92a4e59735b818099e08c04dc11f48c20553a83e0"
+    }
+   },
+   {
+    "role": "text-conditioner",
+    "path": "text_conditioner.onnx",
+    "size": 16388310,
+    "sha256": "7ffb0201ff459f8632e92d0181c1db1a56ea4e5fb8509ebb31b65e9404047150",
+    "url": "https://huggingface.co/stephvax/pocket-tts-onnx/resolve/2e4b52667ad0a0f45de61b0bf5065d320c0bdb28/onnx/french/text_conditioner.onnx"
+   },
+   {
+    "role": "encoder",
+    "path": "estelle.onnx",
+    "size": 671900,
+    "sha256": "d9535227acbeb1de9612af3d5e64b72127ee27b5547898553aa25c5ea0baed41",
+    "url": "",
+    "adapt": {
+     "asset": "retouches/pocket-fr-estelle/estelle.onnx.retouche"
+    }
+   },
+   {
+    "role": "vocab",
+    "path": "vocab.json",
+    "size": 62921,
+    "sha256": "9cedc6ef240c4e64ef0756828f2378c84d905d34ec40ea7ef2472496eafe5c4e",
+    "url": "",
+    "adapt": {
+     "asset": "retouches/pocket-fr-estelle/vocab.json.retouche"
+    }
+   },
+   {
+    "role": "token-scores",
+    "path": "token_scores.json",
+    "size": 116922,
+    "sha256": "e1e1b2bdd6a49ebeb95c6dbaea39f5e07b2a2480e7138aa4948dcd468ea48d73",
+    "url": "",
+    "adapt": {
+     "asset": "retouches/pocket-fr-estelle/token_scores.json.retouche"
+    }
+   }
+  ]
+ },
+ {
   "id": "piper-it",
   "name": "Paola · Italie",
   "kind": "tts",

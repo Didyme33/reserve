@@ -138,6 +138,7 @@ object Archive {
         ).let { it.copy(sizeBytes = it.files.sumOf { f -> f.size }) }
         val sameAsCurrent = current.files.all { f -> items.getValue(f.path).let { it.sha256 == f.sha256 && it.size == f.size } }
         if (sameAsCurrent) return if (installedCurrent) Plan.AlreadyThere else Plan.Same(current)
+        if (base.adapted) return Plan.Mismatch(L("L'archive contient une autre version de ${base.title}. Réserve adapte ce modèle elle-même et ne garde que la version vérifiée.", "The archive contains another version of ${base.title}. Réserve adapts this model itself and only keeps the verified version."))
         val changed = current.files.mapNotNull { f -> items.getValue(f.path).takeIf { it.sha256 != f.sha256 || it.size != f.size }?.let { it to f } }
         val verified = base.files.all { f -> items.getValue(f.path).sha256 == f.sha256 }
         return Plan.Other(target, changed, verified)

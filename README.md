@@ -38,8 +38,8 @@ Versions older than 20 December 2026 were signed with another key: uninstall suc
 
 ### What it does
 
-- **Catalog**: 103 models (transcription, translation, voices, language models), sorted by use. A phone
-  with a Tensor G6 also gets Gemma for its AI chip.
+- **Catalog**: 104 models (transcription, translation, voices, language models), sorted by use. A phone
+  with a Tensor G6 also gets the Gemma made for it.
   Chinese is included for transcription, translation and voices.
   Each file has its URL, pinned to a precise revision of the Hugging Face repository, its size
   and its SHA-256 checksum.
@@ -47,6 +47,10 @@ Versions older than 20 December 2026 were signed with another key: uninstall suc
   every host is checked. Resumes after a dropped connection (`Range`), even after a reboot. The
   checksum is verified before a file is accepted: if it does not match, the file is deleted,
   never lent. Wi-Fi only by default, with a possible exception.
+- **Estelle, adapted on the phone**: this French voice (Pocket TTS, by Kyutai) needs a small change
+  before the apps' speech engine can read it. Réserve downloads the public original, checks it,
+  applies the change shipped in the app, then checks the result: if it is not exactly the expected
+  file, it is never lent. This version speaks only with Estelle's voice and cannot imitate another.
 - **Lending**: an app of the family asks for a model and receives, in a single call, read-only
   descriptors of all its files. Nothing is copied.
 - **Used by**: each loan records the app and the use it declares (“Verbatim · Summary”). Deleting
@@ -74,6 +78,7 @@ Versions older than 20 December 2026 were signed with another key: uninstall suc
 
 The models are downloaded from their authors and keep their own licences;
 SenseVoiceSmall is by FunAudioLLM / FunASR, Alibaba Group ([FunASR Model License](https://github.com/QwenAudio/SenseVoice/blob/main/MODEL_LICENSE.md)).
+Estelle: [Pocket TTS](https://huggingface.co/kyutai/pocket-tts) by Kyutai (CC BY 4.0), converted by [stephvax](https://huggingface.co/stephvax/pocket-tts-onnx) (CC BY 4.0) and modified by Réserve; the voice comes from [kyutai/tts-voices](https://huggingface.co/kyutai/tts-voices) (CC0).
 
 GNU GPL v3: see `LICENSE`. The technical documentation below (how lending works, architecture,
 build) is in French.
@@ -114,13 +119,18 @@ Les versions antérieures au 20/12/2026 étaient signées avec une autre clé : 
 anglais sinon. Depuis Android 13, on peut aussi choisir la langue de Réserve seule (Paramètres ›
 Système › Langues › Langues des applis).
 
-- **Catalogue** : 103 modèles, et sur un Tensor G6 le Gemma fait pour sa puce d'IA (celui de Verbatim : transcription, traduction, voix, modèles de
+- **Catalogue** : 104 modèles, et sur un Tensor G6 le Gemma fait pour lui (celui de Verbatim : transcription, traduction, voix, modèles de
   langage), rangés par usage, avec le chinois pour la transcription, la traduction et les voix. Chaque fichier a son URL, épinglée sur une révision
   précise du dépôt Hugging Face, sa taille et son empreinte SHA-256.
 - **Téléchargement** : depuis `huggingface.co` et `*.hf.co` seulement ; les redirections sont
   suivies à la main pour vérifier chaque hôte. Reprise après coupure (`Range`), même après un
   redémarrage du téléphone. Empreinte vérifiée avant d'accepter un fichier : s'il ne correspond
   pas, il est effacé, jamais prêté. Wi-Fi seulement par défaut, avec exception possible.
+- **Estelle, adaptée sur le téléphone** : cette voix française (Pocket TTS, de Kyutai) demande une
+  petite retouche avant que le moteur de voix des apps sache la lire. Réserve télécharge l'original
+  public, le vérifie, applique la retouche livrée dans l'app, puis vérifie le résultat : si ce n'est
+  pas exactement le fichier attendu, il n'est jamais prêté. Cette version ne parle qu'avec la voix
+  d'Estelle et ne peut pas en imiter une autre.
 - **Prêt** : une app de la famille demande un modèle et reçoit, en un seul appel, les
   descripteurs de tous ses fichiers, en lecture seule. Rien n'est copié.
 - **Utilisé par** : chaque prêt note l'app et l'usage qu'elle déclare (« Verbatim · Résumé »).
@@ -196,12 +206,13 @@ app/src/main/java/com/didyme/reserve/
 ├── catalog/              catalogue, versions acceptées à la place (Kotlin pur)
 ├── store/                Store (fichiers, registre des empreintes, usages), Net (seul accès réseau),
 │                         Downloads (file), DownloadService, Updates (nouvelles versions),
-│                         Archive + Tar (export/import), Archives (copie en arrière-plan)
+│                         Patch (retouche d'un fichier après téléchargement), Archive + Tar (export/import), Archives (copie en arrière-plan)
 └── ui/                   Accueil, Modèle, Téléchargements, Demande d'une app, Versions, Imports
 essai/                    app d'essai + code client (ReserveFs.kt, Reserve.kt, reserve_fs.c)
+outils/estelle/           adapte.py (prépare la voix), retouche.py (écrit les retouches et le catalogue)
 ```
 
-Kotlin et vues Android, **aucune dépendance** pour Réserve elle-même (225 Ko).
+Kotlin et vues Android, **aucune dépendance** pour Réserve elle-même (environ 1 Mo, dont 0,75 Mo pour la voix d'Estelle).
 
 ## Compiler
 
@@ -209,6 +220,7 @@ Kotlin et vues Android, **aucune dépendance** pour Réserve elle-même (225 Ko)
 ./gradlew :app:assembleRelease                 # Réserve
 ./gradlew :essai:assembleRelease -Ppixel       # Essai de prêt, arm64 seulement
 ./gradlew :app:testDebugUnitTest               # tests JVM
+RESERVE_RESEAU=1 ./gradlew :app:testDebugUnitTest   # avec le vrai téléchargement d'Estelle (174 Mo)
 ```
 
 Le catalogue `app/src/main/assets/catalog.json` est généré dans Verbatim (`bench-src/gen_catalog.py`).
@@ -221,3 +233,4 @@ catalogue.
 GNU GPL v3 : voir `LICENSE`.
 
 Les modèles sont téléchargés chez leurs auteurs et gardent leur propre licence ; SenseVoiceSmall est de FunAudioLLM / FunASR, Alibaba Group ([FunASR Model License](https://github.com/QwenAudio/SenseVoice/blob/main/MODEL_LICENSE.md)).
+Estelle : [Pocket TTS](https://huggingface.co/kyutai/pocket-tts) de Kyutai (CC BY 4.0), converti par [stephvax](https://huggingface.co/stephvax/pocket-tts-onnx) (CC BY 4.0) et modifié par Réserve ; la voix vient de [kyutai/tts-voices](https://huggingface.co/kyutai/tts-voices) (CC0).

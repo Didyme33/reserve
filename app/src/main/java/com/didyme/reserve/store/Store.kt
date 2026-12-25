@@ -9,6 +9,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.security.MessageDigest
 
@@ -33,9 +34,11 @@ class StoppedException : IOException("Interrompu")
  * SHA-256 ; un modèle n'est « installé » qu'une fois tous ses fichiers vérifiés. Le témoin `.ok`
  * est aussi un registre : une ligne « empreinte  chemin » par fichier vérifié sur le disque, tenue à
  * jour fichier par fichier quand un modèle installé change de version.
+ * Quelques fichiers sont adaptés après leur téléchargement ([Patch], retouches lues par [assets]) :
+ * l'original est vérifié, puis le résultat ; seul celui-ci est rangé.
  * Kotlin pur : testé sur la JVM.
  */
-class Store(val root: File) {
+class Store(val root: File, private val assets: (String) -> InputStream = { throw IOException("Retouche absente : $it") }) {
     private val usesFile = File(root, "uses.tsv")
     private val replacedFile = File(root, "replaced.json")
 
@@ -85,7 +88,7 @@ class Store(val root: File) {
         val l = ledger(model.id)
         return model.files.sumOf { f ->
             if (isDone(model, f, l)) f.size
-            else File(dir(model.id), f.path + PART).let { if (it.exists()) it.length() else 0L }
+            else File(dir(model.id), f.path + PART).let { if (it.exists()) minOf(it.length(), f.size) else 0L }
         }
     }
 
@@ -101,15 +104,33 @@ class Store(val root: File) {
             if (!isDone(model, f, ledger)) {
                 File(d, f.path).parentFile?.mkdirs()
                 val part = File(d, f.path + PART)
-                fetch(f.url, part, f.size, { progress.stopped }) { progress.bytes(before + it) }
+                if (f.fetchSize > 0) fetch(f.url, part, f.fetchSize, { progress.stopped }) { progress.bytes(before + minOf(it, f.size)) }
                 if (progress.stopped) throw StoppedException()
                 progress.verifying()
-                accept(model, f, part, sha256(part))
+                val ready = if (f.adapt == null) part else adapted(f, part, File(d, f.path + MADE))
+                accept(model, f, ready, sha256(ready))
+                part.delete()
             }
             before += f.size
             progress.bytes(before)
         }
         markInstalled(model)
+    }
+
+    /** Vérifie l'original téléchargé dans [part], et écrit dans [made] ce que la retouche en fait. */
+    private fun adapted(f: ModelFile, part: File, made: File): File {
+        val adapt = f.adapt!!
+        if (adapt.size > 0 && sha256(part) != adapt.sha256) {
+            part.delete()
+            throw IOException(L("${f.path} : empreinte de l'original incorrecte, fichier effacé", "${f.path}: wrong checksum for the original, file deleted"))
+        }
+        try {
+            assets(adapt.asset).use { patch -> FileOutputStream(made).use { Patch.apply(part.takeIf { adapt.size > 0 }, patch, it) } }
+        } catch (e: Exception) {
+            made.delete()
+            throw e
+        }
+        return made
     }
 
     /** Range [part] à la place de [f] si son empreinte [got] est la bonne ; sinon l'efface. */
@@ -131,7 +152,7 @@ class Store(val root: File) {
 
     /** Efface les fichiers partiels (d'une version abandonnée, ou d'un téléchargement annulé). */
     fun discardParts(model: ModelSpec, paths: Collection<String> = model.files.map { it.path }) {
-        paths.forEach { File(dir(model.id), it + PART).delete() }
+        paths.forEach { File(dir(model.id), it + PART).delete(); File(dir(model.id), it + MADE).delete() }
     }
 
     /** Relit tous les fichiers et compare leurs empreintes au catalogue ; renvoie ceux qui diffèrent. */
@@ -217,6 +238,8 @@ class Store(val root: File) {
     companion object {
         const val OK = ".ok"
         const val PART = ".part"
+        /** Un fichier adapté, pas encore vérifié. */
+        const val MADE = ".adapte"
 
         fun sha256(file: File): String {
             val md = MessageDigest.getInstance("SHA-256")

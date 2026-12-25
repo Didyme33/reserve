@@ -52,6 +52,12 @@ object Versions {
 
     /** Depuis la fiche d'un modèle : chercher une version plus récente que celle en usage. */
     fun lookFor(a: Activity, m: ModelSpec, onChanged: () -> Unit) {
+        if (m.adapted) {
+            AlertDialog.Builder(a).setTitle(L("Version fixée par Réserve", "Version set by Réserve"))
+                .setMessage(L("Réserve adapte ce modèle à partir d'une version précise de l'original. Une nouvelle version arriverait avec une mise à jour de Réserve.", "Réserve adapts this model from one exact version of the original. A newer version would come with a Réserve update."))
+                .setPositiveButton("OK", null).show()
+            return
+        }
         Toast.makeText(a, L("Recherche sur Hugging Face…", "Searching Hugging Face…"), Toast.LENGTH_SHORT).show()
         Thread {
             val r = runCatching { Updates.check(m) }

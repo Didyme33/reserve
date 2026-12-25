@@ -39,6 +39,8 @@ object Updates {
 
     /** Les fichiers de [model] qui ont changé sur `main` ; vide si c'est la dernière version. */
     fun check(model: ModelSpec): List<FileChange> {
+        // La retouche ne vaut que pour l'original épinglé : une autre version arrivera avec Réserve.
+        if (model.adapted) return emptyList()
         val changes = ArrayList<FileChange>()
         for ((key, files) in model.files.groupBy { locate(it.url).let { l -> l.repo to l.rev } }) {
             val (repo, rev) = key

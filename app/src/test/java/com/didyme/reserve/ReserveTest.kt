@@ -26,17 +26,24 @@ class ReserveTest {
     private val catalog = Catalog.parse(File("src/main/assets/catalog.json").readText())
 
     @Test fun catalogIsSound() {
-        assertEquals(104, catalog.size)
+        assertEquals(105, catalog.size)
         assertEquals(catalog.size, catalog.map { it.id }.toSet().size)
         for (m in catalog) {
             assertEquals(m.id, m.sizeBytes, m.files.sumOf { it.size })
             for (f in m.files) {
+                assertTrue(f.path, f.sha256.matches(Regex("[0-9a-f]{64}")))
+                assertFalse(f.path, f.path.startsWith("/") || ".." in f.path.split('/'))
+                f.adapt?.let { a ->
+                    assertTrue(a.asset, File("src/main/assets/${a.asset}").isFile)
+                    // Rien à télécharger : tout est dans la retouche, et il n'y a pas d'URL.
+                    assertEquals(f.path, a.size == 0L, f.url.isEmpty())
+                    if (a.size > 0) assertTrue(f.path, a.sha256.matches(Regex("[0-9a-f]{64}")))
+                }
+                if (f.adapt?.size == 0L) continue
                 val u = URL(f.url)
                 assertTrue(f.url, u.protocol == "https" && Catalog.isAllowedHost(u.host))
                 // Épinglé sur une révision : un fichier remplacé sur Hugging Face ne change pas ce qu'on télécharge.
                 assertTrue(f.url, f.url.matches(Regex("https://huggingface\\.co/[^/]+/[^/]+/resolve/[0-9a-f]{40}/.+")))
-                assertTrue(f.path, f.sha256.matches(Regex("[0-9a-f]{64}")))
-                assertFalse(f.path, f.path.startsWith("/") || ".." in f.path.split('/'))
             }
         }
     }
@@ -61,11 +68,11 @@ class ReserveTest {
 
     @Test fun chipModelsStayOnTheirChip() {
         val id = "gemma-4-e2b-g6"
-        assertEquals("Puce d’IA · pour Glyphe et Touche", catalog.first { it.id == id }.subtitle)
+        assertEquals("Tensor G6 · pour Glyphe, Touche et Verbatim", catalog.first { it.id == id }.subtitle)
         assertTrue(Catalog.forDevice(catalog, "Tensor G6").any { it.id == id })
         for (other in listOf("Tensor G5", "SM8850", "")) {
             assertFalse(Catalog.forDevice(catalog, other).any { it.id == id })
-            assertEquals(103, Catalog.forDevice(catalog, other).size)
+            assertEquals(104, Catalog.forDevice(catalog, other).size)
         }
     }
 

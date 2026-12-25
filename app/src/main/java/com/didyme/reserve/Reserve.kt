@@ -59,7 +59,7 @@ object Reserve {
     }
 
     @Synchronized fun store(ctx: Context): Store =
-        store ?: Store(File(ctx.applicationContext.noBackupFilesDir, "models")).also { store = it }
+        store ?: Store(File(ctx.applicationContext.noBackupFilesDir, "models"), ctx.applicationContext.assets::open).also { store = it }
 
     @Synchronized fun downloads(ctx: Context): Downloads =
         downloads ?: Downloads(ctx.applicationContext).also { downloads = it }

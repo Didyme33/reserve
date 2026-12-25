@@ -5,7 +5,17 @@ import com.didyme.reserve.Lang
 import org.json.JSONArray
 
 /** Un fichier d'un modèle : rôle (pour le moteur), chemin relatif, URL, taille et empreinte attendues. */
-data class ModelFile(val role: String, val path: String, val url: String, val size: Long, val sha256: String)
+data class ModelFile(val role: String, val path: String, val url: String, val size: Long, val sha256: String, val adapt: Adapt? = null) {
+    /** Ce qu'il faut télécharger pour l'avoir : lui-même, son original, ou rien (tout est dans l'APK). */
+    val fetchSize: Long get() = adapt?.size ?: size
+}
+
+/**
+ * Un fichier que Réserve adapte sur le téléphone : on télécharge l'original ([size], [sha256] ; taille
+ * nulle s'il n'y a rien à télécharger), puis on lui applique la retouche [asset], livrée dans l'APK.
+ * La taille et l'empreinte du [ModelFile] sont celles du résultat.
+ */
+data class Adapt(val asset: String, val size: Long, val sha256: String)
 
 /**
  * Un modèle du catalogue (`assets/catalog.json`, généré par `gen_catalog.py` dans Verbatim).
@@ -27,6 +37,9 @@ data class ModelSpec(
 ) {
     val group: Group get() = Group.of(kind)
 
+    /** Adapté sur le téléphone : une autre version de l'original ne conviendrait pas à la retouche. */
+    val adapted: Boolean get() = files.any { it.adapt != null }
+
     /** Le dépôt Hugging Face d'où vient le modèle (« litert-community/gemma-4-E2B-it-litert-lm »). */
     val source: String get() = files.firstOrNull()?.url?.let(Catalog::repoOf) ?: ""
 
@@ -41,8 +54,8 @@ data class ModelSpec(
     /** Moteur et précision, sous le nom. */
     val subtitle: String get() = when (kind) {
         "mt" -> "Bergamot"
-        "tts" -> "Piper · ${name.substringAfter(" · ", "")}".trimEnd(' ', '·')
-        "llm" -> if (soc != null) L("Puce d’IA · pour Glyphe et Touche", "AI chip · for Glyphe and Touche") else when (engine) { "litert" -> "LiteRT-LM"; else -> "llama.cpp" } + L(" · ${languages.size} langues", " · ${languages.size} languages")
+        "tts" -> (if (engine == "pocket") "Pocket TTS" else "Piper") + " · ${name.substringAfter(" · ", "")}".trimEnd(' ', '·')
+        "llm" -> if (soc != null) L("Tensor G6 · pour Glyphe, Touche et Verbatim", "Tensor G6 · for Glyphe, Touche and Verbatim") else when (engine) { "litert" -> "LiteRT-LM"; else -> "llama.cpp" } + L(" · ${languages.size} langues", " · ${languages.size} languages")
         "asr" -> if (id.startsWith("kroko")) L("dictée en direct", "live dictation") else if (languages.size == 1) langName(languages[0]) else L("${languages.size} langues", "${languages.size} languages")
         else -> ""
     }
@@ -80,7 +93,8 @@ object Catalog {
                 sizeBytes = o.getLong("sizeBytes"),
                 files = (0 until files.length()).map {
                     val f = files.getJSONObject(it)
-                    ModelFile(f.getString("role"), f.getString("path"), f.getString("url"), f.getLong("size"), f.getString("sha256"))
+                    ModelFile(f.getString("role"), f.getString("path"), f.getString("url"), f.getLong("size"), f.getString("sha256"),
+                        f.optJSONObject("adapt")?.let { a -> Adapt(a.getString("asset"), a.optLong("size"), a.optString("sha256")) })
                 },
                 soc = o.optString("soc").ifEmpty { null },
             )
