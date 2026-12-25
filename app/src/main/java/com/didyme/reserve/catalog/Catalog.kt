@@ -42,7 +42,7 @@ data class ModelSpec(
     val subtitle: String get() = when (kind) {
         "mt" -> "Bergamot"
         "tts" -> "Piper · ${name.substringAfter(" · ", "")}".trimEnd(' ', '·')
-        "llm" -> if (soc != null) L("Puce d’IA · pour Glyphe", "AI chip · for Glyphe") else when (engine) { "litert" -> "LiteRT-LM"; else -> "llama.cpp" } + L(" · ${languages.size} langues", " · ${languages.size} languages")
+        "llm" -> if (soc != null) L("Puce d’IA · pour Glyphe et Touche", "AI chip · for Glyphe and Touche") else when (engine) { "litert" -> "LiteRT-LM"; else -> "llama.cpp" } + L(" · ${languages.size} langues", " · ${languages.size} languages")
         "asr" -> if (id.startsWith("kroko")) L("dictée en direct", "live dictation") else if (languages.size == 1) langName(languages[0]) else L("${languages.size} langues", "${languages.size} languages")
         else -> ""
     }
