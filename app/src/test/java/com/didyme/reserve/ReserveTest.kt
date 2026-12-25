@@ -26,7 +26,7 @@ class ReserveTest {
     private val catalog = Catalog.parse(File("src/main/assets/catalog.json").readText())
 
     @Test fun catalogIsSound() {
-        assertEquals(102, catalog.size)
+        assertEquals(103, catalog.size)
         assertEquals(catalog.size, catalog.map { it.id }.toSet().size)
         for (m in catalog) {
             assertEquals(m.id, m.sizeBytes, m.files.sumOf { it.size })
@@ -65,6 +65,8 @@ class ReserveTest {
         assertEquals("Anglais → chinois", m("bergamot-en-zh").title)
         assertEquals("Voix chinoise · Xiao Ya", m("piper-zh").title)
         assertEquals("LiteRT-LM · 13 langues", m("gemma-4-e2b-litert").subtitle)
+        assertEquals("SenseVoiceSmall", m("sense-voice").title)
+        assertEquals("Chinois", m("sense-voice").subtitle)
         // Vers le chinois, le vocabulaire d'arrivée n'est pas celui de départ.
         assertEquals(listOf("model", "shortlist", "vocab", "vocab-target"), m("bergamot-en-zh").files.map { it.role })
         // Les voix chinoises se prononcent avec un lexique et trois règles, sans espeak-ng.

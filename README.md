@@ -38,8 +38,8 @@ Versions older than 20 December 2026 were signed with another key: uninstall suc
 
 ### What it does
 
-- **Catalog**: 102 models (transcription, translation, voices, language models), sorted by use.
-  Chinese is included for translation and for voices.
+- **Catalog**: 103 models (transcription, translation, voices, language models), sorted by use.
+  Chinese is included for transcription, translation and voices.
   Each file has its URL, pinned to a precise revision of the Hugging Face repository, its size
   and its SHA-256 checksum.
 - **Download**: from `huggingface.co` and `*.hf.co` only; redirects are followed by hand so that
@@ -70,6 +70,9 @@ Versions older than 20 December 2026 were signed with another key: uninstall suc
   consent, like a new version.
 
 ### License
+
+The models are downloaded from their authors and keep their own licences;
+SenseVoiceSmall is by FunAudioLLM / FunASR, Alibaba Group ([FunASR Model License](https://github.com/QwenAudio/SenseVoice/blob/main/MODEL_LICENSE.md)).
 
 GNU GPL v3: see `LICENSE`. The technical documentation below (how lending works, architecture,
 build) is in French.
@@ -110,8 +113,8 @@ Les versions antérieures au 20/12/2026 étaient signées avec une autre clé : 
 anglais sinon. Depuis Android 13, on peut aussi choisir la langue de Réserve seule (Paramètres ›
 Système › Langues › Langues des applis).
 
-- **Catalogue** : 102 modèles (celui de Verbatim : transcription, traduction, voix, modèles de
-  langage), rangés par usage, avec le chinois pour la traduction et les voix. Chaque fichier a son URL, épinglée sur une révision
+- **Catalogue** : 103 modèles (celui de Verbatim : transcription, traduction, voix, modèles de
+  langage), rangés par usage, avec le chinois pour la transcription, la traduction et les voix. Chaque fichier a son URL, épinglée sur une révision
   précise du dépôt Hugging Face, sa taille et son empreinte SHA-256.
 - **Téléchargement** : depuis `huggingface.co` et `*.hf.co` seulement ; les redirections sont
   suivies à la main pour vérifier chaque hôte. Reprise après coupure (`Range`), même après un
@@ -215,3 +218,5 @@ catalogue.
 ## Licence
 
 GNU GPL v3 : voir `LICENSE`.
+
+Les modèles sont téléchargés chez leurs auteurs et gardent leur propre licence ; SenseVoiceSmall est de FunAudioLLM / FunASR, Alibaba Group ([FunASR Model License](https://github.com/QwenAudio/SenseVoice/blob/main/MODEL_LICENSE.md)).

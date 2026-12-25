@@ -209,6 +209,34 @@
   ]
  },
  {
+  "id": "sense-voice",
+  "name": "SenseVoiceSmall",
+  "kind": "asr",
+  "engine": "sensevoice",
+  "languages": [
+   "zh"
+  ],
+  "forcedLanguage": false,
+  "streaming": false,
+  "sizeBytes": 239549735,
+  "files": [
+   {
+    "role": "model",
+    "path": "model.int8.onnx",
+    "size": 239233841,
+    "sha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51",
+    "url": "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/2365baeacb507f821a0c8120fcee3d484dba7a07/model.int8.onnx"
+   },
+   {
+    "role": "tokens",
+    "path": "tokens.txt",
+    "size": 315894,
+    "sha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
+    "url": "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/2365baeacb507f821a0c8120fcee3d484dba7a07/tokens.txt"
+   }
+  ]
+ },
+ {
   "id": "canary-180m",
   "name": "Canary 180M flash",
   "kind": "asr",
@@ -557,7 +585,7 @@
  },
  {
   "id": "bergamot-fr-en",
-  "name": "Bergamot FR\u2192EN",
+  "name": "Bergamot FR→EN",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -593,7 +621,7 @@
  },
  {
   "id": "bergamot-es-en",
-  "name": "Bergamot ES\u2192EN",
+  "name": "Bergamot ES→EN",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -629,7 +657,7 @@
  },
  {
   "id": "bergamot-de-en",
-  "name": "Bergamot DE\u2192EN",
+  "name": "Bergamot DE→EN",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -665,7 +693,7 @@
  },
  {
   "id": "bergamot-it-en",
-  "name": "Bergamot IT\u2192EN",
+  "name": "Bergamot IT→EN",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -701,7 +729,7 @@
  },
  {
   "id": "bergamot-pt-en",
-  "name": "Bergamot PT\u2192EN",
+  "name": "Bergamot PT→EN",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -737,7 +765,7 @@
  },
  {
   "id": "bergamot-nl-en",
-  "name": "Bergamot NL\u2192EN",
+  "name": "Bergamot NL→EN",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -773,7 +801,7 @@
  },
  {
   "id": "bergamot-pl-en",
-  "name": "Bergamot PL\u2192EN",
+  "name": "Bergamot PL→EN",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -809,7 +837,7 @@
  },
  {
   "id": "bergamot-cs-en",
-  "name": "Bergamot CS\u2192EN",
+  "name": "Bergamot CS→EN",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -845,7 +873,7 @@
  },
  {
   "id": "bergamot-sk-en",
-  "name": "Bergamot SK\u2192EN",
+  "name": "Bergamot SK→EN",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -881,7 +909,7 @@
  },
  {
   "id": "bergamot-uk-en",
-  "name": "Bergamot UK\u2192EN",
+  "name": "Bergamot UK→EN",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -917,7 +945,7 @@
  },
  {
   "id": "bergamot-ru-en",
-  "name": "Bergamot RU\u2192EN",
+  "name": "Bergamot RU→EN",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -953,7 +981,7 @@
  },
  {
   "id": "bergamot-zh-en",
-  "name": "Bergamot ZH\u2192EN",
+  "name": "Bergamot ZH→EN",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -989,7 +1017,7 @@
  },
  {
   "id": "bergamot-en-fr",
-  "name": "Bergamot EN\u2192FR",
+  "name": "Bergamot EN→FR",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -1025,7 +1053,7 @@
  },
  {
   "id": "bergamot-en-es",
-  "name": "Bergamot EN\u2192ES",
+  "name": "Bergamot EN→ES",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -1061,7 +1089,7 @@
  },
  {
   "id": "bergamot-en-de",
-  "name": "Bergamot EN\u2192DE",
+  "name": "Bergamot EN→DE",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -1097,7 +1125,7 @@
  },
  {
   "id": "bergamot-en-it",
-  "name": "Bergamot EN\u2192IT",
+  "name": "Bergamot EN→IT",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -1133,7 +1161,7 @@
  },
  {
   "id": "bergamot-en-pt",
-  "name": "Bergamot EN\u2192PT",
+  "name": "Bergamot EN→PT",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -1169,7 +1197,7 @@
  },
  {
   "id": "bergamot-en-nl",
-  "name": "Bergamot EN\u2192NL",
+  "name": "Bergamot EN→NL",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -1205,7 +1233,7 @@
  },
  {
   "id": "bergamot-en-pl",
-  "name": "Bergamot EN\u2192PL",
+  "name": "Bergamot EN→PL",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -1241,7 +1269,7 @@
  },
  {
   "id": "bergamot-en-cs",
-  "name": "Bergamot EN\u2192CS",
+  "name": "Bergamot EN→CS",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -1277,7 +1305,7 @@
  },
  {
   "id": "bergamot-en-sk",
-  "name": "Bergamot EN\u2192SK",
+  "name": "Bergamot EN→SK",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -1313,7 +1341,7 @@
  },
  {
   "id": "bergamot-en-uk",
-  "name": "Bergamot EN\u2192UK",
+  "name": "Bergamot EN→UK",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -1349,7 +1377,7 @@
  },
  {
   "id": "bergamot-en-ru",
-  "name": "Bergamot EN\u2192RU",
+  "name": "Bergamot EN→RU",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -1385,7 +1413,7 @@
  },
  {
   "id": "bergamot-en-zh",
-  "name": "Bergamot EN\u2192ZH",
+  "name": "Bergamot EN→ZH",
   "kind": "mt",
   "engine": "bergamot",
   "languages": [
@@ -1428,7 +1456,7 @@
  },
  {
   "id": "espeak-ng-data",
-  "name": "Donn\u00e9es de prononciation (espeak-ng)",
+  "name": "Données de prononciation (espeak-ng)",
   "kind": "tts-data",
   "engine": "espeak",
   "languages": [
@@ -3938,7 +3966,7 @@
  },
  {
   "id": "piper-cs",
-  "name": "Jirka \u00b7 Tch\u00e9quie",
+  "name": "Jirka · Tchéquie",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -3966,7 +3994,7 @@
  },
  {
   "id": "piper-sk",
-  "name": "Lili \u00b7 Slovaquie",
+  "name": "Lili · Slovaquie",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -3994,7 +4022,7 @@
  },
  {
   "id": "piper-de-mls",
-  "name": "Mls \u00b7 Allemagne",
+  "name": "Mls · Allemagne",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4022,7 +4050,7 @@
  },
  {
   "id": "piper-de",
-  "name": "Thorsten \u00b7 Allemagne",
+  "name": "Thorsten · Allemagne",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4050,7 +4078,7 @@
  },
  {
   "id": "piper-de-thorsten-emotional",
-  "name": "Thorsten Emotional \u00b7 Allemagne",
+  "name": "Thorsten Emotional · Allemagne",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4078,7 +4106,7 @@
  },
  {
   "id": "piper-en-alan",
-  "name": "Alan \u00b7 Royaume-Uni",
+  "name": "Alan · Royaume-Uni",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4106,7 +4134,7 @@
  },
  {
   "id": "piper-en-alba",
-  "name": "Alba \u00b7 Royaume-Uni",
+  "name": "Alba · Royaume-Uni",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4134,7 +4162,7 @@
  },
  {
   "id": "piper-en-aru",
-  "name": "Aru \u00b7 Royaume-Uni",
+  "name": "Aru · Royaume-Uni",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4162,7 +4190,7 @@
  },
  {
   "id": "piper-en-cori",
-  "name": "Cori \u00b7 Royaume-Uni",
+  "name": "Cori · Royaume-Uni",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4190,7 +4218,7 @@
  },
  {
   "id": "piper-en-jenny-dioco",
-  "name": "Jenny Dioco \u00b7 Royaume-Uni",
+  "name": "Jenny Dioco · Royaume-Uni",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4218,7 +4246,7 @@
  },
  {
   "id": "piper-en-northern-english-male",
-  "name": "Northern English Male \u00b7 Royaume-Uni",
+  "name": "Northern English Male · Royaume-Uni",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4246,7 +4274,7 @@
  },
  {
   "id": "piper-en-semaine",
-  "name": "Semaine \u00b7 Royaume-Uni",
+  "name": "Semaine · Royaume-Uni",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4274,7 +4302,7 @@
  },
  {
   "id": "piper-en-southern-english-female",
-  "name": "Southern English Female \u00b7 Royaume-Uni",
+  "name": "Southern English Female · Royaume-Uni",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4302,7 +4330,7 @@
  },
  {
   "id": "piper-en-southern-english-male",
-  "name": "Southern English Male \u00b7 Royaume-Uni",
+  "name": "Southern English Male · Royaume-Uni",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4330,7 +4358,7 @@
  },
  {
   "id": "piper-en-vctk",
-  "name": "Vctk \u00b7 Royaume-Uni",
+  "name": "Vctk · Royaume-Uni",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4358,7 +4386,7 @@
  },
  {
   "id": "piper-en-amy",
-  "name": "Amy \u00b7 \u00c9tats-Unis",
+  "name": "Amy · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4386,7 +4414,7 @@
  },
  {
   "id": "piper-en-arctic",
-  "name": "Arctic \u00b7 \u00c9tats-Unis",
+  "name": "Arctic · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4414,7 +4442,7 @@
  },
  {
   "id": "piper-en-bryce",
-  "name": "Bryce \u00b7 \u00c9tats-Unis",
+  "name": "Bryce · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4442,7 +4470,7 @@
  },
  {
   "id": "piper-en-hfc-female",
-  "name": "Hfc Female \u00b7 \u00c9tats-Unis",
+  "name": "Hfc Female · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4470,7 +4498,7 @@
  },
  {
   "id": "piper-en-hfc-male",
-  "name": "Hfc Male \u00b7 \u00c9tats-Unis",
+  "name": "Hfc Male · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4498,7 +4526,7 @@
  },
  {
   "id": "piper-en-joe",
-  "name": "Joe \u00b7 \u00c9tats-Unis",
+  "name": "Joe · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4526,7 +4554,7 @@
  },
  {
   "id": "piper-en-john",
-  "name": "John \u00b7 \u00c9tats-Unis",
+  "name": "John · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4554,7 +4582,7 @@
  },
  {
   "id": "piper-en-kristin",
-  "name": "Kristin \u00b7 \u00c9tats-Unis",
+  "name": "Kristin · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4582,7 +4610,7 @@
  },
  {
   "id": "piper-en-kusal",
-  "name": "Kusal \u00b7 \u00c9tats-Unis",
+  "name": "Kusal · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4610,7 +4638,7 @@
  },
  {
   "id": "piper-en",
-  "name": "Lessac \u00b7 \u00c9tats-Unis",
+  "name": "Lessac · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4638,7 +4666,7 @@
  },
  {
   "id": "piper-en-libritts-r",
-  "name": "Libritts R \u00b7 \u00c9tats-Unis",
+  "name": "Libritts R · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4666,7 +4694,7 @@
  },
  {
   "id": "piper-en-ljspeech",
-  "name": "Ljspeech \u00b7 \u00c9tats-Unis",
+  "name": "Ljspeech · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4694,7 +4722,7 @@
  },
  {
   "id": "piper-en-norman",
-  "name": "Norman \u00b7 \u00c9tats-Unis",
+  "name": "Norman · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4722,7 +4750,7 @@
  },
  {
   "id": "piper-en-ryan",
-  "name": "Ryan \u00b7 \u00c9tats-Unis",
+  "name": "Ryan · États-Unis",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4750,7 +4778,7 @@
  },
  {
   "id": "piper-es",
-  "name": "Davefx \u00b7 Espagne",
+  "name": "Davefx · Espagne",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4778,7 +4806,7 @@
  },
  {
   "id": "piper-es-sharvard",
-  "name": "Sharvard \u00b7 Espagne",
+  "name": "Sharvard · Espagne",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4806,7 +4834,7 @@
  },
  {
   "id": "piper-es-ald",
-  "name": "Ald \u00b7 Mexique",
+  "name": "Ald · Mexique",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4834,7 +4862,7 @@
  },
  {
   "id": "piper-fr-mls",
-  "name": "Mls \u00b7 France",
+  "name": "Mls · France",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4862,7 +4890,7 @@
  },
  {
   "id": "piper-fr",
-  "name": "Siwis \u00b7 France",
+  "name": "Siwis · France",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4890,7 +4918,7 @@
  },
  {
   "id": "piper-fr-tom",
-  "name": "Tom \u00b7 France",
+  "name": "Tom · France",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4918,7 +4946,7 @@
  },
  {
   "id": "piper-fr-upmc",
-  "name": "Upmc \u00b7 France",
+  "name": "Upmc · France",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4946,7 +4974,7 @@
  },
  {
   "id": "piper-it",
-  "name": "Paola \u00b7 Italie",
+  "name": "Paola · Italie",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -4974,7 +5002,7 @@
  },
  {
   "id": "piper-nl",
-  "name": "Nathalie \u00b7 Belgique",
+  "name": "Nathalie · Belgique",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5002,7 +5030,7 @@
  },
  {
   "id": "piper-nl-rdh",
-  "name": "Rdh \u00b7 Belgique",
+  "name": "Rdh · Belgique",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5030,7 +5058,7 @@
  },
  {
   "id": "piper-nl-mls",
-  "name": "Mls \u00b7 Pays-Bas",
+  "name": "Mls · Pays-Bas",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5058,7 +5086,7 @@
  },
  {
   "id": "piper-pl-darkman",
-  "name": "Darkman \u00b7 Pologne",
+  "name": "Darkman · Pologne",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5086,7 +5114,7 @@
  },
  {
   "id": "piper-pl",
-  "name": "Gosia \u00b7 Pologne",
+  "name": "Gosia · Pologne",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5114,7 +5142,7 @@
  },
  {
   "id": "piper-pl-jarvis-wg-glos",
-  "name": "Jarvis Wg Glos \u00b7 Pologne",
+  "name": "Jarvis Wg Glos · Pologne",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5142,7 +5170,7 @@
  },
  {
   "id": "piper-pl-justyna-wg-glos",
-  "name": "Justyna Wg Glos \u00b7 Pologne",
+  "name": "Justyna Wg Glos · Pologne",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5170,7 +5198,7 @@
  },
  {
   "id": "piper-pl-mc-speech",
-  "name": "Mc Speech \u00b7 Pologne",
+  "name": "Mc Speech · Pologne",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5198,7 +5226,7 @@
  },
  {
   "id": "piper-pl-meski-wg-glos",
-  "name": "Meski Wg Glos \u00b7 Pologne",
+  "name": "Meski Wg Glos · Pologne",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5226,7 +5254,7 @@
  },
  {
   "id": "piper-pl-zenski-wg-glos",
-  "name": "Zenski Wg Glos \u00b7 Pologne",
+  "name": "Zenski Wg Glos · Pologne",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5254,7 +5282,7 @@
  },
  {
   "id": "piper-pt-cadu",
-  "name": "Cadu \u00b7 Br\u00e9sil",
+  "name": "Cadu · Brésil",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5282,7 +5310,7 @@
  },
  {
   "id": "piper-pt",
-  "name": "Faber \u00b7 Br\u00e9sil",
+  "name": "Faber · Brésil",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5310,7 +5338,7 @@
  },
  {
   "id": "piper-pt-jeff",
-  "name": "Jeff \u00b7 Br\u00e9sil",
+  "name": "Jeff · Brésil",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5338,7 +5366,7 @@
  },
  {
   "id": "piper-pt-tugao",
-  "name": "Tugao \u00b7 Portugal",
+  "name": "Tugao · Portugal",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5366,7 +5394,7 @@
  },
  {
   "id": "piper-ru-denis",
-  "name": "Denis \u00b7 Russie",
+  "name": "Denis · Russie",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5394,7 +5422,7 @@
  },
  {
   "id": "piper-ru-dmitri",
-  "name": "Dmitri \u00b7 Russie",
+  "name": "Dmitri · Russie",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5422,7 +5450,7 @@
  },
  {
   "id": "piper-ru",
-  "name": "Irina \u00b7 Russie",
+  "name": "Irina · Russie",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5450,7 +5478,7 @@
  },
  {
   "id": "piper-ru-ruslan",
-  "name": "Ruslan \u00b7 Russie",
+  "name": "Ruslan · Russie",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5478,7 +5506,7 @@
  },
  {
   "id": "piper-uk",
-  "name": "Ukrainian Tts \u00b7 Ukraine",
+  "name": "Ukrainian Tts · Ukraine",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5506,7 +5534,7 @@
  },
  {
   "id": "piper-zh",
-  "name": "Xiao Ya \u00b7 Chine",
+  "name": "Xiao Ya · Chine",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5562,7 +5590,7 @@
  },
  {
   "id": "piper-zh-chaowen",
-  "name": "Chaowen \u00b7 Chine",
+  "name": "Chaowen · Chine",
   "kind": "tts",
   "engine": "piper",
   "languages": [
@@ -5783,7 +5811,7 @@
  },
  {
   "id": "gemma-4-e2b-litert",
-  "name": "Gemma 4 E2B \u00b7 LiteRT",
+  "name": "Gemma 4 E2B · LiteRT",
   "kind": "llm",
   "engine": "litert",
   "languages": [
