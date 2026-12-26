@@ -55,7 +55,7 @@ data class ModelSpec(
     val subtitle: String get() = when (kind) {
         "mt" -> "Bergamot"
         "tts" -> (if (engine == "pocket") "Pocket TTS" else "Piper") + " · ${name.substringAfter(" · ", "")}".trimEnd(' ', '·')
-        "llm" -> if (soc != null) L("Tensor G6 · pour Glyphe, Touche et Verbatim", "Tensor G6 · for Glyphe, Touche and Verbatim") else when (engine) { "litert" -> "LiteRT-LM"; else -> "llama.cpp" } + L(" · ${languages.size} langues", " · ${languages.size} languages")
+        "llm" -> if (soc != null) L("Tensor G6 · pour Glyphe, Touche, Verbatim et Alizée", "Tensor G6 · for Glyphe, Touche, Verbatim and Alizée") else when (engine) { "litert" -> "LiteRT-LM"; else -> "llama.cpp" } + L(" · ${languages.size} langues", " · ${languages.size} languages")
         "asr" -> if (id.startsWith("kroko")) L("dictée en direct", "live dictation") else if (languages.size == 1) langName(languages[0]) else L("${languages.size} langues", "${languages.size} languages")
         else -> ""
     }

@@ -18,7 +18,7 @@ object Reserve {
     val MODELS_URI: Uri = Uri.parse("content://$AUTHORITY/models")
 
     /** Les apps qui empruntent des modèles, et leur pastille. */
-    val APPS = mapOf("com.didyme.verbatim" to "Verbatim", "com.didyme.touche" to "Touche")
+    val APPS = mapOf("com.didyme.verbatim" to "Verbatim", "com.didyme.touche" to "Touche", "com.didyme.glyphe" to "Glyphe", "com.didyme.alizee" to "Alizée")
 
     private var base: List<ModelSpec>? = null
     private var catalog: List<ModelSpec>? = null
@@ -93,4 +93,8 @@ class Prefs(ctx: Context) {
     var wifiOnly: Boolean
         get() = sp.getBoolean("wifi_only", true)
         set(v) = sp.edit().putBoolean("wifi_only", v).apply()
+    /** Répondre aux recherches d'Alizée : adresses, stations, émissions. */
+    var lookups: Boolean
+        get() = sp.getBoolean("lookups", true)
+        set(v) = sp.edit().putBoolean("lookups", v).apply()
 }

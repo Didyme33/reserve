@@ -68,7 +68,7 @@ class ReserveTest {
 
     @Test fun chipModelsStayOnTheirChip() {
         val id = "gemma-4-e2b-g6"
-        assertEquals("Tensor G6 · pour Glyphe, Touche et Verbatim", catalog.first { it.id == id }.subtitle)
+        assertEquals("Tensor G6 · pour Glyphe, Touche, Verbatim et Alizée", catalog.first { it.id == id }.subtitle)
         assertTrue(Catalog.forDevice(catalog, "Tensor G6").any { it.id == id })
         for (other in listOf("Tensor G5", "SM8850", "")) {
             assertFalse(Catalog.forDevice(catalog, other).any { it.id == id })

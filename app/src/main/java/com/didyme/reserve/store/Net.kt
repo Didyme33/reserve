@@ -8,7 +8,7 @@ import java.net.URL
 import java.net.URLEncoder
 
 /**
- * Le seul accès au réseau de Réserve : Hugging Face et son réseau de distribution, en HTTPS. Les
+ * L'accès au réseau pour les modèles (les recherches d'Alizée ont le leur, [Outside]) : Hugging Face et son réseau de distribution, en HTTPS. Les
  * redirections sont suivies à la main pour vérifier chaque hôte.
  */
 object Net {

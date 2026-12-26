@@ -42,7 +42,8 @@ class MainActivity : Screen() {
             isHorizontalScrollBarEnabled = false
             addView(chips)
         }, list)
-        val footer = horizontal(icon(R.drawable.ic_shield, p.acc, 16), text(L("Réseau : huggingface.co seulement · chaque fichier vérifié", "Network: huggingface.co only · every file verified"), 12f, p.muted).apply {
+        val footer = horizontal(icon(R.drawable.ic_shield, p.acc, 16), text(if (Reserve.prefs(this).lookups) L("Réseau : huggingface.co pour les modèles · adresses, stations et Deezer quand Alizée le demande", "Network: huggingface.co for models · addresses, fuel stations and Deezer when Alizée asks")
+            else L("Réseau : huggingface.co seulement · chaque fichier vérifié", "Network: huggingface.co only · every file verified"), 12f, p.muted).apply {
             setPadding(dp(8), 0, 0, 0)
         }).apply {
             setPadding(dp(18), dp(10), dp(18), dp(10))
@@ -77,11 +78,13 @@ class MainActivity : Screen() {
     private fun showMenu(anchor: View) {
         PopupMenu(this, anchor).apply {
             menu.add(0, 1, 0, L("Télécharger seulement en Wi-Fi", "Download on Wi-Fi only")).apply { isCheckable = true; isChecked = Reserve.prefs(this@MainActivity).wifiOnly }
+            menu.add(0, 4, 1, L("Répondre aux recherches d’Alizée", "Answer Alizée’s lookups")).apply { isCheckable = true; isChecked = Reserve.prefs(this@MainActivity).lookups }
             menu.add(0, 2, 1, L("Téléchargements", "Downloads"))
             menu.add(0, 3, 2, L("Importer un modèle…", "Import a model…"))
             setOnMenuItemClickListener {
                 when (it.itemId) {
                     3 -> Imports.pick(this@MainActivity)
+                    4 -> { Reserve.prefs(this@MainActivity).lookups = !it.isChecked; recreate() }
                     1 -> { Reserve.prefs(this@MainActivity).wifiOnly = !it.isChecked; Reserve.downloads(this@MainActivity).setPaused(false) }
                     2 -> startActivity(Intent(this@MainActivity, DownloadsActivity::class.java))
                 }
