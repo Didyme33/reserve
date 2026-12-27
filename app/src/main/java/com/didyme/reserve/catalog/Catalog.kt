@@ -8,6 +8,9 @@ import org.json.JSONArray
 data class ModelFile(val role: String, val path: String, val url: String, val size: Long, val sha256: String, val adapt: Adapt? = null) {
     /** Ce qu'il faut télécharger pour l'avoir : lui-même, son original, ou rien (tout est dans l'APK). */
     val fetchSize: Long get() = adapt?.size ?: size
+
+    /** Refait chaque semaine par son auteur (la carte) : taille indicative, et contrôle par les sommes que porte le fichier. */
+    val loose: Boolean get() = sha256.isEmpty()
 }
 
 /**
@@ -40,14 +43,18 @@ data class ModelSpec(
     /** Adapté sur le téléphone : une autre version de l'original ne conviendrait pas à la retouche. */
     val adapted: Boolean get() = files.any { it.adapt != null }
 
+    /** Des fichiers sans version épinglée : on les renouvelle quand on veut, ils ne s'exportent pas. */
+    val loose: Boolean get() = files.any { it.loose }
+
     /** Le dépôt Hugging Face d'où vient le modèle (« litert-community/gemma-4-E2B-it-litert-lm »). */
-    val source: String get() = files.firstOrNull()?.url?.let(Catalog::repoOf) ?: ""
+    val source: String get() = if (kind == "map") "OpenStreetMap · BRouter" else files.firstOrNull()?.url?.let(Catalog::repoOf) ?: ""
 
     /** Nom affiché : les paires de traduction et les voix sont dites en clair. */
     val title: String get() = when (kind) {
         "mt" -> "${langName(languages[0])} → " + langName(languages[1]).let { if (Lang.french) it.lowercase() else it }
         "tts" -> L("Voix ${langAdj(languages.first())}", "${langName(languages.first())} voice") + " · ${name.substringBefore(" · ")}"
         "asr" -> if (id.startsWith("kroko")) L("Kroko · ${langName(languages[0]).lowercase()} en direct", "Kroko · live ${langName(languages[0])}") else name
+        "map" -> L("Carte de France", "Map of France")
         else -> name
     }
 
@@ -57,13 +64,14 @@ data class ModelSpec(
         "tts" -> (if (engine == "pocket") "Pocket TTS" else "Piper") + " · ${name.substringAfter(" · ", "")}".trimEnd(' ', '·')
         "llm" -> if (soc != null) L("Tensor G6 · pour Glyphe, Touche, Verbatim et Alizée", "Tensor G6 · for Glyphe, Touche, Verbatim and Alizée") else when (engine) { "litert" -> "LiteRT-LM"; else -> "llama.cpp" } + L(" · ${languages.size} langues", " · ${languages.size} languages")
         "asr" -> if (id.startsWith("kroko")) L("dictée en direct", "live dictation") else if (languages.size == 1) langName(languages[0]) else L("${languages.size} langues", "${languages.size} languages")
+        "map" -> L("routes hors ligne, pour Alizée", "offline routes, for Alizée")
         else -> ""
     }
 }
 
 /** Les rubriques de l'accueil, dans l'ordre. */
 enum class Group(private val fr: String, private val en: String) {
-    AI("IA", "AI"), SPEECH("Dictée et transcription", "Dictation and transcription"), TRANSLATION("Traduction", "Translation"), VOICE("Voix", "Voices");
+    AI("IA", "AI"), SPEECH("Dictée et transcription", "Dictation and transcription"), TRANSLATION("Traduction", "Translation"), VOICE("Voix", "Voices"), MAP("Carte", "Map");
 
     val label: String get() = L(fr, en)
 
@@ -72,6 +80,7 @@ enum class Group(private val fr: String, private val en: String) {
             "llm" -> AI
             "asr" -> SPEECH
             "mt" -> TRANSLATION
+            "map" -> MAP
             else -> VOICE
         }
     }
@@ -110,9 +119,9 @@ object Catalog {
         return if (p.size >= 3) "${p[1]}/${p[2]}" else ""
     }
 
-    /** Seuls hôtes contactés : Hugging Face et son réseau de distribution. */
+    /** Seuls hôtes contactés pour les fichiers : Hugging Face et son réseau de distribution, et brouter.de pour la carte. */
     fun isAllowedHost(host: String) =
-        host == "huggingface.co" || host.endsWith(".huggingface.co") || host.endsWith(".hf.co")
+        host == "brouter.de" || host == "huggingface.co" || host.endsWith(".huggingface.co") || host.endsWith(".hf.co")
 }
 
 private val NAMES_EN = mapOf(

@@ -8,7 +8,7 @@ import java.net.URL
 import java.net.URLEncoder
 
 /**
- * L'accès au réseau pour les modèles (les recherches d'Alizée ont le leur, [Outside]) : Hugging Face et son réseau de distribution, en HTTPS. Les
+ * L'accès au réseau pour les modèles (les recherches d'Alizée ont le leur, [Outside]) : Hugging Face et son réseau de distribution, brouter.de pour la carte, en HTTPS. Les
  * redirections sont suivies à la main pour vérifier chaque hôte.
  */
 object Net {
@@ -32,6 +32,25 @@ object Net {
             }
         }
         throw IOException(L("Trop de redirections", "Too many redirects"))
+    }
+
+    /** La taille d'un fichier et ce qui distingue sa version, sans le télécharger. */
+    fun head(address: String): Pair<Long, String> {
+        val url = URL(address)
+        check(url)
+        val c = url.openConnection() as HttpURLConnection
+        try {
+            c.instanceFollowRedirects = false
+            c.requestMethod = "HEAD"
+            c.connectTimeout = 20_000
+            c.readTimeout = 30_000
+            c.setRequestProperty("User-Agent", "Reserve")
+            c.setRequestProperty("Accept-Encoding", "identity")
+            if (c.responseCode != 200 || c.contentLengthLong <= 0) throw IOException(L("${url.host} a répondu ${c.responseCode}", "${url.host} answered ${c.responseCode}"))
+            return c.contentLengthLong to (c.getHeaderField("ETag") ?: c.getHeaderField("Last-Modified").orEmpty()) + " " + c.contentLengthLong
+        } finally {
+            c.disconnect()
+        }
     }
 
     /** POST d'un formulaire (paramètres répétables), réponse en texte. Sans redirection. */

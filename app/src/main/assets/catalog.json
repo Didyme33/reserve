@@ -5962,5 +5962,75 @@
     "url": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/c6a1202a829ddd234650c1adaebfa7215c935c8b/gemma-4-E2B-it_Google_Tensor_G6.litertlm"
    }
   ]
+ },
+ {
+  "id": "carte-france",
+  "name": "Carte de France",
+  "kind": "map",
+  "engine": "brouter",
+  "languages": [
+   "fr"
+  ],
+  "forcedLanguage": false,
+  "streaming": false,
+  "sizeBytes": 951128353,
+  "files": [
+   {
+    "role": "E0_N40",
+    "path": "E0_N40.rd5",
+    "size": 120803695,
+    "sha256": "",
+    "url": "https://brouter.de/brouter/segments4/E0_N40.rd5"
+   },
+   {
+    "role": "E0_N45",
+    "path": "E0_N45.rd5",
+    "size": 129016907,
+    "sha256": "",
+    "url": "https://brouter.de/brouter/segments4/E0_N45.rd5"
+   },
+   {
+    "role": "E0_N50",
+    "path": "E0_N50.rd5",
+    "size": 79517799,
+    "sha256": "",
+    "url": "https://brouter.de/brouter/segments4/E0_N50.rd5"
+   },
+   {
+    "role": "E5_N40",
+    "path": "E5_N40.rd5",
+    "size": 69710968,
+    "sha256": "",
+    "url": "https://brouter.de/brouter/segments4/E5_N40.rd5"
+   },
+   {
+    "role": "E5_N45",
+    "path": "E5_N45.rd5",
+    "size": 254754645,
+    "sha256": "",
+    "url": "https://brouter.de/brouter/segments4/E5_N45.rd5"
+   },
+   {
+    "role": "W5_N40",
+    "path": "W5_N40.rd5",
+    "size": 92311399,
+    "sha256": "",
+    "url": "https://brouter.de/brouter/segments4/W5_N40.rd5"
+   },
+   {
+    "role": "W5_N45",
+    "path": "W5_N45.rd5",
+    "size": 64892456,
+    "sha256": "",
+    "url": "https://brouter.de/brouter/segments4/W5_N45.rd5"
+   },
+   {
+    "role": "W5_N50",
+    "path": "W5_N50.rd5",
+    "size": 140120484,
+    "sha256": "",
+    "url": "https://brouter.de/brouter/segments4/W5_N50.rd5"
+   }
+  ]
  }
 ]

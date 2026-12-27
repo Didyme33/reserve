@@ -46,6 +46,7 @@ class Palette(val dark: Boolean) {
         Group.SPEECH -> mix(acc, line, 0.45f)
         Group.TRANSLATION -> mix(acc, line, 0.7f)
         Group.VOICE -> mix(acc, line, 0.85f)
+        Group.MAP -> mix(acc, muted, 0.6f)
     }
 
     private fun mix(a: Int, b: Int, t: Float): Int {
@@ -223,6 +224,7 @@ abstract class Screen : Activity() {
         Group.SPEECH -> R.drawable.ic_mic
         Group.TRANSLATION -> R.drawable.ic_lang
         Group.VOICE -> R.drawable.ic_voice
+        Group.MAP -> R.drawable.ic_map
     }
 
     /** L'icône carrée d'une ligne de modèle. */

@@ -17,7 +17,7 @@ Gemma 4 to summarize and rewrite, Parakeet and Kroko for dictation, Bergamot to 
 Piper voices. Rather than each downloading its own copy (2.6 GB for Gemma alone), they borrow them
 from Réserve.
 
-Réserve is **the only one** in the family with network access: to Hugging Face, for the models.
+Réserve is **the only one** in the family with network access: to Hugging Face, for the models, and to `brouter.de` for the map of France.
 The other apps can therefore drop their network permission: the text and audio they handle cannot
 leave the phone, not even by mistake.
 
@@ -54,6 +54,10 @@ Versions older than 20 December 2026 were signed with another key: uninstall suc
   every host is checked. Resumes after a dropped connection (`Range`), even after a reboot. The
   checksum is verified before a file is accepted: if it does not match, the file is deleted,
   never lent. Wi-Fi only by default, with a possible exception.
+- **Map of France** (951 MB, for Alizée): OpenStreetMap tiles prepared by [BRouter](https://brouter.de), from
+  `brouter.de`. They are rebuilt every week, so there is no checksum to pin: the server gives the size, and
+  each tile is checked with the sums it carries. *Update* fetches the current ones; the old ones stay lent until
+  each new tile is verified. © OpenStreetMap contributors (ODbL).
 - **Estelle, adapted on the phone**: this French voice (Pocket TTS, by Kyutai) needs a small change
   before the apps' speech engine can read it. Réserve downloads the public original, checks it,
   applies the change shipped in the app, then checks the result: if it is not exactly the expected
@@ -101,7 +105,7 @@ reformuler, Parakeet et Kroko pour la dictée, Bergamot pour traduire, les voix 
 de les télécharger chacune de leur côté (2,6 Go rien que pour Gemma), elles les empruntent à
 Réserve.
 
-Réserve est **la seule** de la famille à avoir accès au réseau : à Hugging Face, pour les modèles.
+Réserve est **la seule** de la famille à avoir accès au réseau : à Hugging Face, pour les modèles, et à `brouter.de` pour la carte de France.
 Les autres applis peuvent donc perdre leur permission Réseau : le texte et le son qu'elles
 traitent ne peuvent plus quitter le téléphone, même par erreur.
 
@@ -140,6 +144,10 @@ Système › Langues › Langues des applis).
   suivies à la main pour vérifier chaque hôte. Reprise après coupure (`Range`), même après un
   redémarrage du téléphone. Empreinte vérifiée avant d'accepter un fichier : s'il ne correspond
   pas, il est effacé, jamais prêté. Wi-Fi seulement par défaut, avec exception possible.
+- **Carte de France** (951 Mo, pour Alizée) : dalles OpenStreetMap préparées par [BRouter](https://brouter.de), prises sur
+  `brouter.de`. Elles sont refaites chaque semaine, donc sans empreinte à épingler : le serveur donne la taille, et
+  chaque dalle est contrôlée par les sommes qu'elle porte. « Mettre à jour » prend celles du jour ; les anciennes
+  restent prêtées jusqu'à ce que chaque neuve soit vérifiée. © les contributeurs d'OpenStreetMap (ODbL).
 - **Estelle, adaptée sur le téléphone** : cette voix française (Pocket TTS, de Kyutai) demande une
   petite retouche avant que le moteur de voix des apps sache la lire. Réserve télécharge l'original
   public, le vérifie, applique la retouche livrée dans l'app, puis vérifie le résultat : si ce n'est

@@ -29,7 +29,7 @@ class StoppedException : IOException("Interrompu")
 /**
  * Les modèles installés, dans `<root>/<id>/` (l'espace privé de Réserve, hors sauvegarde).
  *
- * C'est le seul code de Réserve qui contacte le réseau, et seulement Hugging Face : les
+ * C'est le seul code de Réserve qui contacte le réseau, et seulement Hugging Face (et brouter.de pour la carte) : les
  * redirections sont suivies à la main pour vérifier chaque hôte. Chaque fichier est contrôlé par
  * SHA-256 ; un modèle n'est « installé » qu'une fois tous ses fichiers vérifiés. Le témoin `.ok`
  * est aussi un registre : une ligne « empreinte  chemin » par fichier vérifié sur le disque, tenue à
@@ -72,12 +72,13 @@ class Store(val root: File, private val assets: (String) -> InputStream = { thro
     /** Installé, et dans la version que décrit [model] (celle du catalogue, ou celle qu'on a acceptée). */
     fun isCurrent(model: ModelSpec): Boolean {
         val l = ledger(model.id) ?: return false
-        return model.files.all { l[it.path] == it.sha256 }
+        return model.files.all { if (it.loose) l[it.path].let { s -> s != null && s != STALE } else l[it.path] == it.sha256 }
     }
 
     /** Ce fichier est-il déjà sur le disque, vérifié, dans la version voulue ? */
     fun isDone(model: ModelSpec, f: ModelFile, ledger: Map<String, String>? = ledger(model.id)): Boolean {
         val dst = File(dir(model.id), f.path)
+        if (f.loose) return dst.exists() && (ledger == null || ledger[f.path].let { it != null && it != STALE })
         if (!dst.exists() || dst.length() != f.size) return false
         // Sans registre : un fichier n'est renommé qu'une fois vérifié. Avec : il dit quelle version est là.
         return ledger == null || ledger[f.path] == f.sha256
@@ -100,8 +101,10 @@ class Store(val root: File, private val assets: (String) -> InputStream = { thro
         val d = dir(model.id).apply { mkdirs() }
         val ledger = ledger(model.id)
         var before = 0L
+        val got = HashMap<String, String>()
         for (f in model.files) {
-            if (!isDone(model, f, ledger)) {
+            if (f.loose && !isDone(model, f, ledger)) got[f.path] = renew(model, f, progress) { progress.bytes(before + minOf(it, f.size)) }
+            else if (!isDone(model, f, ledger)) {
                 File(d, f.path).parentFile?.mkdirs()
                 val part = File(d, f.path + PART)
                 if (f.fetchSize > 0) fetch(f.url, part, f.fetchSize, { progress.stopped }) { progress.bytes(before + minOf(it, f.size)) }
@@ -114,8 +117,39 @@ class Store(val root: File, private val assets: (String) -> InputStream = { thro
             before += f.size
             progress.bytes(before)
         }
-        markInstalled(model)
+        if (model.loose) writeLedger(model.id, model.files.map { it.path to (got[it.path] ?: this.ledger(model.id)?.get(it.path)?.takeIf { s -> s != STALE } ?: sha256(File(d, it.path))) })
+        else markInstalled(model)
     }
+
+    /** Un fichier sans version épinglée (une dalle de la carte) : on demande au serveur sa taille et sa version, puis on contrôle ses propres sommes. */
+    private fun renew(model: ModelSpec, f: ModelFile, progress: Progress, bytes: (Long) -> Unit): String {
+        val d = dir(model.id)
+        val part = File(d, f.path + PART)
+        val tag = File(d, f.path + TAG)
+        val (size, version) = Net.head(f.url)
+        // Le serveur a une autre version que celle du morceau déjà reçu : on repart de zéro.
+        if (runCatching { tag.readText() }.getOrNull() != version) { part.delete(); tag.writeText(version) }
+        fetch(f.url, part, size, { progress.stopped }, bytes)
+        if (progress.stopped) throw StoppedException()
+        progress.verifying()
+        if (part.length() != size) throw IOException(L("${f.path} : incomplet", "${f.path}: incomplete"))
+        return acceptTile(model, f, part).also { tag.delete() }
+    }
+
+    /** Range une dalle si ses sommes de contrôle sont bonnes ; sinon l'efface. Renvoie son empreinte. */
+    fun acceptTile(model: ModelSpec, f: ModelFile, part: File): String {
+        try { Tiles.check(part) } catch (e: Exception) {
+            part.delete(); File(dir(model.id), f.path + TAG).delete()
+            throw IOException(L("${f.path} : fichier abîmé, effacé", "${f.path}: damaged file, deleted"))
+        }
+        val sha = sha256(part)
+        if (!part.renameTo(File(dir(model.id), f.path))) throw IOException(L("Impossible de renommer ${part.name}", "Can't rename ${part.name}"))
+        recordVerified(model.id, f.path, sha)
+        return sha
+    }
+
+    /** Tout est à reprendre dans la version du jour ; l'ancienne reste prêtée, fichier par fichier, en attendant la neuve. */
+    @Synchronized fun outdate(model: ModelSpec) { if (isInstalled(model.id)) writeLedger(model.id, model.files.map { it.path to STALE }) }
 
     /** Vérifie l'original téléchargé dans [part], et écrit dans [made] ce que la retouche en fait. */
     private fun adapted(f: ModelFile, part: File, made: File): File {
@@ -152,12 +186,14 @@ class Store(val root: File, private val assets: (String) -> InputStream = { thro
 
     /** Efface les fichiers partiels (d'une version abandonnée, ou d'un téléchargement annulé). */
     fun discardParts(model: ModelSpec, paths: Collection<String> = model.files.map { it.path }) {
-        paths.forEach { File(dir(model.id), it + PART).delete(); File(dir(model.id), it + MADE).delete() }
+        paths.forEach { File(dir(model.id), it + PART).delete(); File(dir(model.id), it + TAG).delete(); File(dir(model.id), it + MADE).delete() }
     }
 
     /** Relit tous les fichiers et compare leurs empreintes au catalogue ; renvoie ceux qui diffèrent. */
-    fun verify(model: ModelSpec): List<String> =
-        model.files.filter { f -> File(dir(model.id), f.path).let { !it.exists() || sha256(it) != f.sha256 } }.map { it.path }
+    fun verify(model: ModelSpec): List<String> {
+        val l = ledger(model.id).orEmpty()
+        return model.files.filter { f -> File(dir(model.id), f.path).let { !it.exists() || sha256(it) != if (f.loose) l[f.path] else f.sha256 } }.map { it.path }
+    }
 
     @Synchronized fun markInstalled(model: ModelSpec) = writeLedger(model.id, model.files.map { it.path to it.sha256 })
 
@@ -213,7 +249,7 @@ class Store(val root: File, private val assets: (String) -> InputStream = { thro
         try {
             val code = conn.responseCode
             if (code == HttpURLConnection.HTTP_OK && offset > 0) { part.delete(); offset = 0 } // reprise refusée
-            else if (code != HttpURLConnection.HTTP_PARTIAL && code != HttpURLConnection.HTTP_OK) throw IOException(L("Hugging Face a répondu $code", "Hugging Face answered $code"))
+            else if (code != HttpURLConnection.HTTP_PARTIAL && code != HttpURLConnection.HTTP_OK) throw IOException(L("Le serveur a répondu $code", "The server answered $code"))
             conn.inputStream.use { input ->
                 FileOutputStream(part, offset > 0).use { out ->
                     val buf = ByteArray(1 shl 16)
@@ -238,6 +274,10 @@ class Store(val root: File, private val assets: (String) -> InputStream = { thro
     companion object {
         const val OK = ".ok"
         const val PART = ".part"
+        /** La version du fichier partiel, telle que le serveur la nomme. */
+        const val TAG = ".tag"
+        /** Dans le registre : fichier à renouveler. */
+        const val STALE = "-"
         /** Un fichier adapté, pas encore vérifié. */
         const val MADE = ".adapte"
 

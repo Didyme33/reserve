@@ -26,11 +26,13 @@ class ReserveTest {
     private val catalog = Catalog.parse(File("src/main/assets/catalog.json").readText())
 
     @Test fun catalogIsSound() {
-        assertEquals(105, catalog.size)
+        assertEquals(106, catalog.size)
         assertEquals(catalog.size, catalog.map { it.id }.toSet().size)
         for (m in catalog) {
             assertEquals(m.id, m.sizeBytes, m.files.sumOf { it.size })
             for (f in m.files) {
+                // La carte est refaite chaque semaine : elle seule n'a pas d'empreinte épinglée (voir MapTest).
+                if (m.id == "carte-france") { assertTrue(f.loose); continue }
                 assertTrue(f.path, f.sha256.matches(Regex("[0-9a-f]{64}")))
                 assertFalse(f.path, f.path.startsWith("/") || ".." in f.path.split('/'))
                 f.adapt?.let { a ->
@@ -72,7 +74,7 @@ class ReserveTest {
         assertTrue(Catalog.forDevice(catalog, "Tensor G6").any { it.id == id })
         for (other in listOf("Tensor G5", "SM8850", "")) {
             assertFalse(Catalog.forDevice(catalog, other).any { it.id == id })
-            assertEquals(104, Catalog.forDevice(catalog, other).size)
+            assertEquals(105, Catalog.forDevice(catalog, other).size)
         }
     }
 
