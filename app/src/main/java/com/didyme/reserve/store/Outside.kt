@@ -14,16 +14,17 @@ import java.util.zip.ZipInputStream
 
 /**
  * Ce qu'Alizée ne peut pas trouver sur le téléphone : une émission et ses épisodes dans le catalogue public de Deezer,
- * et le fichier public des stations-service. Deux hôtes, en HTTPS, sans redirection, sans compte ni cookie.
+ * le fichier public des stations-service, et les commerces dans l'annuaire public des entreprises. Trois hôtes, en HTTPS, sans redirection, sans compte ni cookie.
  * Copie identique dans la version autonome d'Alizée (engine/Outside.kt), au paquet près.
  */
 object Outside {
     const val DEEZER = "api.deezer.com"
     const val FUEL = "donnees.roulez-eco.fr"
+    const val FIRMS = "recherche-entreprises.api.gouv.fr"
     /** L'ordre des carburants dans le fichier rangé. */
     val FUELS = listOf("Gazole", "SP95", "E10", "SP98", "E85", "GPLc")
 
-    fun isAllowed(url: URL) = url.protocol == "https" && (url.host == DEEZER || url.host == FUEL) && url.port == -1 && url.userInfo == null
+    fun isAllowed(url: URL) = url.protocol == "https" && (url.host == DEEZER || url.host == FUEL || url.host == FIRMS) && url.port == -1 && url.userInfo == null
 
     private fun <T> get(address: String, agent: String, timeout: Int, f: (InputStream) -> T): T {
         val url = URL(address); if (!isAllowed(url)) throw IOException("Hôte refusé : ${url.host}")
@@ -61,6 +62,21 @@ object Outside {
         val l = (0 until a.length()).map { a.getJSONObject(it) }.sortedByDescending { it.optString("release_date") }
         return JSONArray(l.map { JSONObject().put("id", it.getLong("id")).put("title", it.getString("title")).put("date", it.optString("release_date")).put("seconds", it.optInt("duration")) }).toString()
     }
+
+    /** Les commerces ouverts qui répondent à [words] (nom et ville) : `[{names, town, line, lat, lon}]`. Seuls ces mots partent. */
+    fun firms(words: String, agent: String): String = firms(JSONObject(get("https://$FIRMS/search?per_page=25&minimal=true&include=siege,matching_etablissements&q=" + URLEncoder.encode(words.take(120), "UTF-8"), agent, 8_000) { Capped(it, 2_000_000).readBytes().decodeToString() }))
+    internal fun firms(o: JSONObject) = JSONArray().apply {
+        val l = o.optJSONArray("results") ?: JSONArray()
+        for (i in 0 until l.length()) { val f = l.getJSONObject(i); val all = f.optJSONArray("matching_etablissements") ?: continue
+            fun JSONObject.word(k: String) = if (isNull(k)) "" else optString(k)
+            for (j in 0 until all.length()) { val e = all.getJSONObject(j); val la = e.word("latitude").toDoubleOrNull(); val lo = e.word("longitude").toDoubleOrNull()
+                if (e.word("etat_administratif") != "A" || la == null || lo == null) continue
+                val signs = e.optJSONArray("liste_enseignes"); val names = ((0 until (signs?.length() ?: 0)).map { signs!!.optString(it) } + e.word("nom_commercial")).filter { it.isNotBlank() }
+                    // Sans enseigne, c'est l'entreprise qui donne le nom : « SAVEURS YL (SULTAN GRILL) (SYL) » en porte trois.
+                    .ifEmpty { f.word("nom_complet").split('(', ')').map { it.trim() }.filter { it.isNotEmpty() } }.distinct()
+                val a = e.word("adresse"); val at = Regex("\\b\\d{5} ").findAll(a).lastOrNull()
+                put(JSONObject().put("names", JSONArray(names)).put("town", e.word("libelle_commune").ifEmpty { at?.let { a.substring(it.range.last + 1) }.orEmpty() }).put("line", (if (at == null) a else a.substring(0, at.range.first)).trim()).put("lat", la).put("lon", lo)) } }
+    }.toString()
 
     /** Télécharge le fichier des stations et le range dans [to], une ligne par station ; rend leur nombre. */
     fun stations(to: File, agent: String): Int = get("https://$FUEL/opendata/instantane", agent, 20_000) { stations(it, to) }

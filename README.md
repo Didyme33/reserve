@@ -21,9 +21,10 @@ Réserve is **the only one** in the family with network access: to Hugging Face,
 The other apps can therefore drop their network permission: the text and audio they handle cannot
 leave the phone, not even by mistake.
 
-**Lookups for Alizée.** The voice assistant has no network either, so Réserve looks up three
+**Lookups for Alizée.** The voice assistant has no network either, so Réserve looks up four
 things for it, and for no other app: an address (the phone's own address service receives the name
-of the place), a show and its episodes (`api.deezer.com` receives the name of the show, without
+of the place), a shop or restaurant when that service only knows the town (the French public business
+directory, `recherche-entreprises.api.gouv.fr`, receives its name and town), a show and its episodes (`api.deezer.com` receives the name of the show, without
 account or key), and the public file of French fuel stations (`donnees.roulez-eco.fr`, the same
 file for everyone: your position is not sent). Only the stations file is kept. The ⋮ menu turns
 these lookups off.
@@ -110,8 +111,9 @@ Les autres applis peuvent donc perdre leur permission Réseau : le texte et le s
 traitent ne peuvent plus quitter le téléphone, même par erreur.
 
 **Recherches pour Alizée.** L'assistante vocale n'a pas de réseau non plus : Réserve cherche pour
-elle, et pour aucune autre appli, trois choses. Une adresse (le service d'adresses du téléphone
-reçoit le nom du lieu), une émission et ses épisodes (`api.deezer.com` reçoit le nom de l'émission,
+elle, et pour aucune autre appli, quatre choses. Une adresse (le service d'adresses du téléphone
+reçoit le nom du lieu), un commerce quand ce service ne connaît que la ville (l'annuaire public des
+entreprises, `recherche-entreprises.api.gouv.fr`, reçoit son nom et la ville), une émission et ses épisodes (`api.deezer.com` reçoit le nom de l'émission,
 sans compte ni clé), et le fichier public des stations-service (`donnees.roulez-eco.fr`, le même
 pour tout le monde : la position n'est pas envoyée). Seul le fichier des stations est gardé. Le
 menu ⋮ coupe ces recherches.

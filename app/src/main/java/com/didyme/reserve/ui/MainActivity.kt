@@ -42,7 +42,7 @@ class MainActivity : Screen() {
             isHorizontalScrollBarEnabled = false
             addView(chips)
         }, list)
-        val footer = horizontal(icon(R.drawable.ic_shield, p.acc, 16), text(if (Reserve.prefs(this).lookups) L("Réseau : huggingface.co pour les modèles · adresses, stations et Deezer quand Alizée le demande", "Network: huggingface.co for models · addresses, fuel stations and Deezer when Alizée asks")
+        val footer = horizontal(icon(R.drawable.ic_shield, p.acc, 16), text(if (Reserve.prefs(this).lookups) L("Réseau : huggingface.co pour les modèles · adresses, commerces, stations et Deezer quand Alizée le demande", "Network: huggingface.co for models · addresses, shops, fuel stations and Deezer when Alizée asks")
             else L("Réseau : huggingface.co seulement · chaque fichier vérifié", "Network: huggingface.co only · every file verified"), 12f, p.muted).apply {
             setPadding(dp(8), 0, 0, 0)
         }).apply {

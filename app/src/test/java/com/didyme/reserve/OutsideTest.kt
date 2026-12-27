@@ -57,4 +57,15 @@ class OutsideTest {
         println(JSONArray(Outside.episodes(s.getLong("id"), "Reserve")).getJSONObject(0)); assertEquals(0, JSONArray(Outside.shows("zzqqxx", "Reserve")).length())
         try { Outside.episodes(1, "Reserve"); } catch (e: IOException) { println("émission inconnue : ${e.message}") }
     }
+
+    @Test fun commerces() {
+        assertTrue(Outside.isAllowed(java.net.URL("https://recherche-entreprises.api.gouv.fr/search?q=x"))); assertFalse(Outside.isAllowed(java.net.URL("http://recherche-entreprises.api.gouv.fr/search")))
+        fun e(etat: String, signs: String, la: String) = """{"adresse":"36 AVENUE DE VERDUN 33500 LIBOURNE","etat_administratif":"$etat","liste_enseignes":$signs,"nom_commercial":null,"latitude":$la,"longitude":"-0.237"}"""
+        fun r(vararg l: String) = org.json.JSONArray(Outside.firms(org.json.JSONObject("""{"results":[{"nom_complet":"SAVEURS YL (SULTAN GRILL) (SYL)","matching_etablissements":[${l.joinToString(",")}]}]}""")))
+        val a = r(e("A", "[\"SULTAN GRILL RESTAURANT\"]", "\"44.9\""), e("F", "null", "\"44.9\""), e("A", "null", "null"), e("A", "null", "\"44.8\""))
+        // Fermé, ou sans position : écarté.
+        assertEquals(2, a.length()); val x = a.getJSONObject(0); assertEquals("""["SULTAN GRILL RESTAURANT"]""", x.getJSONArray("names").toString()); assertEquals("36 AVENUE DE VERDUN", x.getString("line")); assertEquals("LIBOURNE", x.getString("town")); assertEquals(44.9, x.getDouble("lat"), .0)
+        assertEquals("""["SAVEURS YL","SULTAN GRILL","SYL"]""", a.getJSONObject(1).getJSONArray("names").toString())
+        assertEquals("[]", Outside.firms(org.json.JSONObject("{}")))
+    }
 }

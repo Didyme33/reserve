@@ -27,7 +27,7 @@ import java.util.Locale
  *   ReserveFs les présente aux moteurs sous `/reserve/<id>/<chemin>`). L'usage est noté pour
  *   l'écran « Utilisé par ».
  * - `openFile(…/files/<id>/<chemin>)` : un seul fichier, même règle.
- * - `call("adresses" | "emissions" | "episodes" | "stations")` : les recherches d'Alizée, qui n'a pas de réseau. Pour elle
+ * - `call("adresses" | "commerces" | "emissions" | "episodes" | "stations")` : les recherches d'Alizée, qui n'a pas de réseau. Pour elle
  *   seule, et l'utilisateur peut les couper. Rien n'en est gardé, sauf le fichier public des stations.
  */
 class ModelsProvider : ContentProvider() {
@@ -43,7 +43,7 @@ class ModelsProvider : ContentProvider() {
         enforce()
         return when (method) {
             "lend" -> lend(arg ?: return error("Modèle manquant"), extras?.getString("purpose") ?: "")
-            "adresses", "emissions", "episodes", "stations" -> try { ask(method, arg.orEmpty(), extras) } catch (e: Exception) { error(if (e is java.io.IOException) "Réserve n’a pas pu joindre Internet" else "La recherche a échoué", "reseau") }
+            "adresses", "commerces", "emissions", "episodes", "stations" -> try { ask(method, arg.orEmpty(), extras) } catch (e: Exception) { error(if (e is java.io.IOException) "Réserve n’a pas pu joindre Internet" else "La recherche a échoué", "reseau") }
             else -> error("Méthode inconnue : $method")
         }
     }
@@ -83,6 +83,7 @@ class ModelsProvider : ContentProvider() {
                 @Suppress("DEPRECATION") val l = Geocoder(c, Locale.FRANCE).getFromLocationName(words.take(200), 10).orEmpty()
                 Bundle().apply { putString("json", JSONArray(l.map { a -> JSONObject().put("lat", a.latitude).put("lon", a.longitude).put("name", a.featureName.orEmpty()).put("town", a.locality ?: a.subAdminArea.orEmpty()).put("line", a.getAddressLine(0).orEmpty()) }).toString()) }
             }
+            "commerces" -> Bundle().apply { putString("json", Outside.firms(words, AGENT)) }
             "emissions" -> Bundle().apply { putString("json", Outside.shows(words, AGENT)) }
             "episodes" -> Bundle().apply { putString("json", Outside.episodes(words.toLong(), AGENT)) }
             else -> stations(c, extras?.getLong("newer") ?: 0)
