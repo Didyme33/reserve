@@ -93,8 +93,4 @@ class Prefs(ctx: Context) {
     var wifiOnly: Boolean
         get() = sp.getBoolean("wifi_only", true)
         set(v) = sp.edit().putBoolean("wifi_only", v).apply()
-    /** Répondre aux recherches d'Alizée : adresses, stations, émissions. */
-    var lookups: Boolean
-        get() = sp.getBoolean("lookups", true)
-        set(v) = sp.edit().putBoolean("lookups", v).apply()
 }

@@ -17,17 +17,12 @@ Gemma 4 to summarize and rewrite, Parakeet and Kroko for dictation, Bergamot to 
 Piper voices. Rather than each downloading its own copy (2.6 GB for Gemma alone), they borrow them
 from Réserve.
 
-Réserve is **the only one** in the family with network access: to Hugging Face, for the models, and to `brouter.de` for the map of France.
+Réserve is **the only one** of the apps that share these models to have network access: to Hugging Face, for the models, and to `brouter.de` for the map of France.
 The other apps can therefore drop their network permission: the text and audio they handle cannot
 leave the phone, not even by mistake.
 
-**Lookups for Alizée.** The voice assistant has no network either, so Réserve looks up four
-things for it, and for no other app: an address (the phone's own address service receives the name
-of the place), a shop or restaurant when that service only knows the town (the French public business
-directory, `recherche-entreprises.api.gouv.fr`, receives its name and town), a show and its episodes (`api.deezer.com` receives the name of the show, without
-account or key), and the public file of French fuel stations (`donnees.roulez-eco.fr`, the same
-file for everyone: your position is not sent). Only the stations file is kept. The ⋮ menu turns
-these lookups off.
+Alizée's lookups (addresses, shops, fuel stations, shows) no longer go through Réserve since 0.3.11: a
+separate app, Passerelle, makes them. Réserve only downloads.
 
 The interface is in English or French: French on a phone set to French, English otherwise. On
 Android 13 and later, it can also be chosen for this app alone (Settings › System › Languages ›
@@ -106,17 +101,12 @@ reformuler, Parakeet et Kroko pour la dictée, Bergamot pour traduire, les voix 
 de les télécharger chacune de leur côté (2,6 Go rien que pour Gemma), elles les empruntent à
 Réserve.
 
-Réserve est **la seule** de la famille à avoir accès au réseau : à Hugging Face, pour les modèles, et à `brouter.de` pour la carte de France.
+Réserve est **la seule** des applis qui partagent ces modèles à avoir accès au réseau : à Hugging Face, pour les modèles, et à `brouter.de` pour la carte de France.
 Les autres applis peuvent donc perdre leur permission Réseau : le texte et le son qu'elles
 traitent ne peuvent plus quitter le téléphone, même par erreur.
 
-**Recherches pour Alizée.** L'assistante vocale n'a pas de réseau non plus : Réserve cherche pour
-elle, et pour aucune autre appli, quatre choses. Une adresse (le service d'adresses du téléphone
-reçoit le nom du lieu), un commerce quand ce service ne connaît que la ville (l'annuaire public des
-entreprises, `recherche-entreprises.api.gouv.fr`, reçoit son nom et la ville), une émission et ses épisodes (`api.deezer.com` reçoit le nom de l'émission,
-sans compte ni clé), et le fichier public des stations-service (`donnees.roulez-eco.fr`, le même
-pour tout le monde : la position n'est pas envoyée). Seul le fichier des stations est gardé. Le
-menu ⋮ coupe ces recherches.
+Les recherches d'Alizée (adresses, commerces, stations, émissions) ne passent plus par Réserve depuis la
+0.3.11 : une autre appli, la Passerelle, les fait. Réserve ne fait que télécharger.
 
 > État : **v0.2.1**. Téléchargement vérifié, prêt aux apps de la famille, reprise des modèles de
 > Verbatim. Verbatim 0.8 emprunte ses modèles à Réserve et n'a plus de permission Réseau.
@@ -228,7 +218,7 @@ app/src/main/java/com/didyme/reserve/
 ├── Reserve.kt            catalogue, magasin, file, réglages (partagés)
 ├── ModelsProvider.kt     prêt aux autres apps (permission signature)
 ├── catalog/              catalogue, versions acceptées à la place (Kotlin pur)
-├── store/                Store (fichiers, registre des empreintes, usages), Net (accès réseau pour les modèles), Outside (recherches d'Alizée),
+├── store/                Store (fichiers, registre des empreintes, usages), Net (accès réseau pour les modèles),
 │                         Downloads (file), DownloadService, Updates (nouvelles versions),
 │                         Patch (retouche d'un fichier après téléchargement), Archive + Tar (export/import), Archives (copie en arrière-plan)
 └── ui/                   Accueil, Modèle, Téléchargements, Demande d'une app, Versions, Imports

@@ -32,8 +32,8 @@ android {
         applicationId = "com.didyme.reserve"
         minSdk = 29
         targetSdk = 35
-        versionCode = 18
-        versionName = "0.3.10"
+        versionCode = 19
+        versionName = "0.3.11"
     }
 
     buildTypes {

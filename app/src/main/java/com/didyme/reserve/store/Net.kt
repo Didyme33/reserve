@@ -8,7 +8,7 @@ import java.net.URL
 import java.net.URLEncoder
 
 /**
- * L'accès au réseau pour les modèles (les recherches d'Alizée ont le leur, [Outside]) : Hugging Face et son réseau de distribution, brouter.de pour la carte, en HTTPS. Les
+ * L'accès au réseau, pour les modèles seulement : Hugging Face et son réseau de distribution, brouter.de pour la carte, en HTTPS. Les
  * redirections sont suivies à la main pour vérifier chaque hôte.
  */
 object Net {

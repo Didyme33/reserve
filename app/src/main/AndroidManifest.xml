@@ -9,8 +9,8 @@
     <!-- Réserve aussi s'en sert : pour lire les anciens modèles de Verbatim lors du transfert. -->
     <uses-permission android:name="com.didyme.reserve.permission.MODELS" />
 
-    <!-- Réserve est la seule de la famille à contacter le réseau : Hugging Face pour les modèles ; pour Alizée,
-         le service d'adresses du téléphone, le catalogue de Deezer et le fichier public des stations-service. -->
+    <!-- Le réseau ne sert qu'à télécharger : Hugging Face pour les modèles, brouter.de pour la carte. Les recherches d'Alizée
+         passent par la Passerelle, une autre appli. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
